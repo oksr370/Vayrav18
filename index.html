@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0b1e">
+<title>Parti Odası</title>
+<style>
+:root{
+  --bg:#0f0b1e;--card:#1b1535;--card2:#231b46;--tx:#f5f3ff;--mu:#a49bc9;
+  --p:#8b5cf6;--b:#3b82f6;--o:#f59e0b;--g:#22c55e;--r:#ef4444;--line:#3a2f6b
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 50% -10%,#2f1d6b,var(--bg))}
+body{
+  margin:0;
+  color:var(--tx);
+  font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)
+}
+#app{max-width:540px;margin:0 auto;padding:14px 0 48px}
+h1{font-size:32px;line-height:1.12;margin:16px 0 8px;font-weight:900}
+h2{margin:0 0 10px;font-size:19px}
+h3{margin:10px 0 6px;font-size:16px}
+.card{background:var(--card);border:1px solid rgba(139,92,246,.22);border-radius:20px;padding:15px;margin:11px 0}
+.mu{color:var(--mu);font-size:14px}
+.msg{background:#7c2d12;border-color:#ea580c}
+.toast{background:#1e3a8a;border-color:#60a5fa}
+button,input,select,textarea{
+  font:inherit;color:inherit;width:100%;min-height:50px;
+  border-radius:14px;border:2px solid var(--line);background:#120d28;
+  padding:10px 14px;margin:5px 0
+}
+button{background:var(--p);border:0;font-weight:800;cursor:pointer;transition:transform .1s,opacity .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.o{background:var(--o);color:#1a1033}
+button.g{background:var(--g);color:#052e16}
+button.b{background:var(--b);color:#fff}
+button.r{background:var(--r);color:#fff}
+button.x{background:#2a2250}
+button.sm{min-height:38px;padding:6px 10px;font-size:13px;border-radius:11px;margin:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.pl:last-child{border-bottom:0}.pl b{flex:1}.av{font-size:26px}
+.kick{width:42px;min-height:36px;margin:0;padding:0;flex:none}
+.big{font-size:48px;font-weight:900;text-align:center;letter-spacing:2px}
+.pop{animation:pop .45s}@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+.bar{height:10px;border-radius:10px;background:var(--o);transition:width .2s linear}.bar.urgent{background:var(--r);animation:urgentPulse .55s infinite alternate}.timer-urgent{color:#fecaca!important;font-weight:900;animation:urgentPulse .55s infinite alternate}@keyframes urgentPulse{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.025)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.gc{
+  background:var(--card2);border:2px solid var(--line);border-radius:18px;
+  padding:12px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between
+}
+.gc.sel{border:3px solid var(--o);box-shadow:0 0 0 3px rgba(245,158,11,.28),0 0 18px rgba(245,158,11,.16);background:linear-gradient(145deg,#342653,#241b48)}
+.gc.sel .ge:after{content:' ✓';font-size:15px;color:#fbbf24}
+.gc .launch{margin-top:8px;min-height:38px;padding:7px 9px;font-size:13px}
+.gc.disabled{opacity:.48;border-style:dashed}
+.gc b{display:block;font-size:15px;margin:4px 0}
+.ge{font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;
+  background:#120d28;border:1.5px solid var(--line);font-size:13px;cursor:pointer;
+  min-height:auto;width:auto;margin:0;font-weight:700
+}
+.chip.on{background:rgba(245,158,11,.2);border-color:var(--o);color:#fde68a}
+.cn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.cn-card{
+  min-height:66px;border-radius:12px;padding:6px 4px;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word;
+  border:2px solid #4c3f85;background:#1e163d;margin:0
+}
+.cn-card.t-red{background:#7f1d1d;border-color:#ef4444}
+.cn-card.t-blue{background:#1e3a8a;border-color:#3b82f6}
+.cn-card.t-neutral{background:#44403c;border-color:#a8a29e}
+.cn-card.t-assassin{background:#09090b;border-color:#f43f5e;color:#fda4af}
+.cn-card.rev{opacity:.58;transform:scale(.96)}
+
+.scene-box{
+  border-radius:16px;padding:14px;margin:8px 0;
+  background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid rgba(255,255,255,.16)
+}
+.dist{position:relative;display:flex;gap:8px;background:#120d28;border-radius:14px;margin:6px 0;padding:11px 13px;overflow:hidden}
+.dist i{position:absolute;inset:0 auto 0 0;background:#3b2a7a}
+.dist.ok i{background:#15803d}
+.dist span,.dist b{position:relative}.dist span{flex:1}
+.wordle-grid{display:grid;gap:5px;max-width:330px;margin:12px auto}.wordle-row{display:grid;gap:5px;grid-template-columns:repeat(var(--letters),1fr)}.wordle-cell{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:2px solid var(--line);border-radius:9px;font-weight:900;font-size:clamp(15px,4vw,23px);background:#120d28}.wordle-cell.correct{background:#15803d;border-color:#22c55e}.wordle-cell.present{background:#a16207;border-color:#eab308}.wordle-cell.absent{background:#38334a;border-color:#51496a}.survey-note{font-size:12px;color:#fbbf24;margin-top:8px}.howto{background:#120d28;border-radius:12px;padding:9px;margin-top:8px;font-size:12px;color:var(--mu)}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.big{font-size:38px}h1{font-size:26px}}
+#app.nopop .pop{animation:none}
+.frame{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:16px;display:block;margin:8px 0}
+.thumbs{display:flex;gap:6px;margin:6px 0}.thumbs img{width:20%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:44px;margin:6px 0}
+.eq i{width:9px;height:10px;background:var(--o);border-radius:5px}
+.eq.on i{animation:eqb .8s infinite ease-in-out}.eq.on i:nth-child(2){animation-delay:.15s}.eq.on i:nth-child(3){animation-delay:.3s}.eq.on i:nth-child(4){animation-delay:.45s}.eq.on i:nth-child(5){animation-delay:.6s}
+@keyframes eqb{50%{height:44px}}
+input[type=range]{padding:0;min-height:38px}
+.height-duel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:14px 0}.height-object{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 7px;border:1px solid #59617e;border-radius:16px;background:linear-gradient(145deg,#24264b,#131629);gap:6px}.height-object.target{border-color:#9b75d7;background:linear-gradient(145deg,#38245a,#17152c)}.height-emoji{font-size:clamp(38px,12vw,66px);line-height:1.2}.height-object b{font-size:13px}.height-object strong{font-size:16px;color:#c4b5fd}.height-object small{font-size:11px;color:var(--mu)}.height-vs{font-size:11px;font-weight:900;color:#fbbf24}.height-control{display:flex;flex-direction:column;gap:12px;margin-top:15px}.height-control label{text-align:center;font-size:14px}.height-control input{width:100%;accent-color:#a78bfa}.merge-face{position:relative;width:min(100%,330px);aspect-ratio:4/5;margin:12px auto;border-radius:22px;overflow:hidden;background:#18152a;box-shadow:0 10px 30px #0006;isolation:isolate}.merge-face canvas{width:100%;height:100%;display:block;object-fit:cover}.merge-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(.96) contrast(1.04)}.merge-face .merge-left{z-index:1;object-position:center 22%;filter:saturate(.92) contrast(1.03)}.merge-face .merge-right{z-index:2;opacity:.5;object-position:center 22%;mix-blend-mode:normal;filter:saturate(.92) contrast(1.03)}.merge-seam{display:none}
+.film-game-head{background:linear-gradient(135deg,#25143f,#111827);border:1px solid #7552a3;border-radius:14px;padding:14px;margin:10px 0;font-weight:900;letter-spacing:.4px}.film-game-head span{display:block;font-size:12px;font-weight:500;color:#c4b5fd;margin-top:4px}.frame{object-fit:contain;background:#090812;border:1px solid #51496a;border-radius:12px;max-height:360px}\n
+.film-round-v2{background:linear-gradient(145deg,#111827,#21143a);border:1px solid #62518a;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 12px 30px #0003}.film-round-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;letter-spacing:.7px;color:#e9ddff;margin-bottom:10px}.film-round-top b{font-size:13px;color:#fff;background:#ffffff18;padding:5px 9px;border-radius:20px}.film-round-progress{height:5px;background:#ffffff20;border-radius:9px;overflow:hidden;margin-bottom:12px}.film-round-progress i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#f0abfc);border-radius:9px;transition:width .3s}.film-frame-wrap{background:#080812;border-radius:14px;overflow:hidden;min-height:150px;display:grid;place-items:center}.film-frame-v2{width:100%;max-height:390px;object-fit:contain;border:0;border-radius:0}.film-round-caption{font-size:12px;color:#d8c9fa;text-align:center;padding:11px 4px 2px}.film-seen-frames{display:flex;gap:7px;overflow-x:auto;padding-top:10px}.film-seen-frames img{width:76px;height:48px;object-fit:cover;border-radius:7px;opacity:.72;border:1px solid #ffffff35;flex:0 0 auto}
+
+.game-instruction{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:10px 13px;border:1px solid #3b4563;border-left:3px solid var(--o);border-radius:12px;background:rgba(30,41,70,.72);font-size:13px;line-height:1.4;min-width:0;overflow-wrap:anywhere}.game-instruction b{font-size:13px}.game-instruction span{color:var(--muted,#b8c1d8)}
+.arena-card{overflow:hidden}.arena-stage{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;margin-bottom:8px}.arena-balls{position:relative;width:100%;height:260px;max-height:45vh;min-height:190px;border-radius:14px;background:radial-gradient(ellipse at center,#202d4c,#0c1224);overflow:hidden;border:1px solid #405070}.arena-balls i{position:absolute;width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 28%,#fff 0 8%,#93c5fd 18%,#3b82f6 60%,#1e3a8a 100%);box-shadow:0 2px 5px #0008}.arena-trajectory,.arena-angle{width:100%;max-width:420px;margin:8px auto}.arena-trajectory svg,.arena-angle svg{width:100%;display:block}.arena-control{display:flex;flex-direction:column;gap:12px;margin-top:14px}.arena-control input[type=range]{width:100%;accent-color:#60a5fa;min-height:28px}.arena-track{position:relative;height:20px;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#8b5cf6);margin:18px 3px 8px}.arena-track i{display:block;height:100%;background:#22c55e;border-radius:99px 0 0 99px;opacity:.65}.arena-track b{position:absolute;top:50%;width:4px;height:34px;background:#f8fafc;border:1px solid #111827;transform:translate(-50%,-50%);border-radius:4px}.arena-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#b8c1d8)}.arena-percent{padding:18px 4px 4px}.arena-results{margin-top:12px}.bigger-visual{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin:14px 0 4px}.bigger-item{min-width:0;border:1px solid #53617e;background:linear-gradient(160deg,#1e2b46,#111827);border-radius:15px;padding:12px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:158px}.bigger-art{height:92px;width:100%;display:flex;align-items:center;justify-content:center;font-size:66px;line-height:1;filter:drop-shadow(0 5px 5px #0008)}.bigger-name{font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;margin-top:8px}.bigger-vs{font-size:11px;color:#a5b4fc;font-weight:900;letter-spacing:.12em;margin:5px 0}.arena-flight{stroke-dasharray:320;stroke-dashoffset:320;animation:arenaFlight 1.1s ease-out forwards}@keyframes arenaFlight{to{stroke-dashoffset:0}}
+
+
+.bigger-stage{margin:14px 0 10px;padding:16px 10px 8px;border:1px solid #43516e;border-radius:16px;background:linear-gradient(180deg,#17233a,#0b1220);min-height:245px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.bigger-ground{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;min-height:490px}
+.bigger-side{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:490px;position:relative;z-index:1}
+.bigger-object{height:460px;width:100%;display:flex;align-items:flex-end;justify-content:center;line-height:1;filter:drop-shadow(0 5px 5px #0008);transition:font-size .12s ease;white-space:nowrap}
+.bigger-side b{font-size:12px;text-align:center;max-width:100%;overflow-wrap:anywhere;margin-top:5px}
+.bigger-ground:after{content:'';position:absolute;bottom:42px;left:7%;right:7%;height:2px;background:linear-gradient(90deg,transparent,#93a4c5,transparent)}
+.bigger-axis{display:flex;justify-content:space-between;color:#9fb3d9;font-size:10px;margin-top:4px}
+.avatar-picker{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.avatar-picker .chip{min-width:43px}
+
+
+.shade-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:14px 0}.shade-grid button{height:54px;min-height:54px;padding:0;border:2px solid #fff5}
+.memory-board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:10px 0}.memory-board div{aspect-ratio:1;background:#302653;border-radius:5px;display:grid;place-items:center;font-size:17px}
+.laser-board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:12px 0;animation:laserHide 1s 5s forwards}.laser-board i{aspect-ratio:1;background:linear-gradient(145deg,#3a315c,#211a3c);border:1px solid #8276ad;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:clamp(13px,3.4vw,22px);font-weight:900;color:#f8fafc;text-shadow:0 1px 4px #000;box-shadow:inset 0 1px 3px #ffffff22}.laser-board i.mirror{background:linear-gradient(135deg,#b9d8ee,#45657f 48%,#d9efff);color:#101827;border:2px solid #e5f4ff;box-shadow:0 0 7px #9bd5ff88,inset 0 0 5px #fff}.laser-board i.mirror-slash{transform:skewY(-8deg)}.laser-board i.mirror-back{transform:skewY(8deg)}@keyframes laserHide{to{opacity:0;visibility:hidden;filter:blur(3px)}}
+.lights-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lights-grid button{aspect-ratio:1;min-height:48px;background:#302653;padding:0}.lights-grid button.lit{background:#facc15;box-shadow:0 0 15px #facc15}
+.master-colors{display:flex;gap:8px;justify-content:center}.master-colors span{width:34px;height:34px;border-radius:50%;border:2px solid white}
+.symbol-sequence{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:22px}.symbol-row{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;width:100%}.symbol-row span{text-align:center}
+</style>
+<style>canvas.frame{width:100%;height:auto;border-radius:16px;display:block;background:#120d28}.film-game-head{background:linear-gradient(135deg,#25143f,#111827);border:1px solid #7552a3;border-radius:14px;padding:14px;margin:10px 0;font-weight:900;letter-spacing:.4px}.film-game-head span{display:block;font-size:12px;font-weight:500;color:#c4b5fd;margin-top:4px}.frame{object-fit:contain;background:#090812;border:1px solid #51496a;border-radius:12px;max-height:360px}\n
+.game-instruction{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:10px 13px;border:1px solid #3b4563;border-left:3px solid var(--o);border-radius:12px;background:rgba(30,41,70,.72);font-size:13px;line-height:1.4;min-width:0;overflow-wrap:anywhere}.game-instruction b{font-size:13px}.game-instruction span{color:var(--muted,#b8c1d8)}
+.arena-card{overflow:hidden}.arena-stage{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;margin-bottom:8px}.arena-balls{position:relative;width:100%;height:260px;max-height:45vh;min-height:190px;border-radius:14px;background:radial-gradient(ellipse at center,#202d4c,#0c1224);overflow:hidden;border:1px solid #405070}.arena-balls i{position:absolute;width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 28%,#fff 0 8%,#93c5fd 18%,#3b82f6 60%,#1e3a8a 100%);box-shadow:0 2px 5px #0008}.arena-trajectory,.arena-angle{width:100%;max-width:420px;margin:8px auto}.arena-trajectory svg,.arena-angle svg{width:100%;display:block}.arena-control{display:flex;flex-direction:column;gap:12px;margin-top:14px}.arena-control input[type=range]{width:100%;accent-color:#60a5fa;min-height:28px}.arena-track{position:relative;height:20px;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#8b5cf6);margin:18px 3px 8px}.arena-track i{display:block;height:100%;background:#22c55e;border-radius:99px 0 0 99px;opacity:.65}.arena-track b{position:absolute;top:50%;width:4px;height:34px;background:#f8fafc;border:1px solid #111827;transform:translate(-50%,-50%);border-radius:4px}.arena-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#b8c1d8)}.arena-percent{padding:18px 4px 4px}.arena-results{margin-top:12px}.bigger-visual{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin:14px 0 4px}.bigger-item{min-width:0;border:1px solid #53617e;background:linear-gradient(160deg,#1e2b46,#111827);border-radius:15px;padding:12px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:158px}.bigger-art{height:92px;width:100%;display:flex;align-items:center;justify-content:center;font-size:66px;line-height:1;filter:drop-shadow(0 5px 5px #0008)}.bigger-name{font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;margin-top:8px}.bigger-vs{font-size:11px;color:#a5b4fc;font-weight:900;letter-spacing:.12em;margin:5px 0}.arena-flight{stroke-dasharray:320;stroke-dashoffset:320;animation:arenaFlight 1.1s ease-out forwards}@keyframes arenaFlight{to{stroke-dashoffset:0}}
+
+
+.shade-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:14px 0}.shade-grid button{height:54px;min-height:54px;padding:0;border:2px solid #fff5}
+.memory-board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:10px 0}.memory-board div{aspect-ratio:1;background:#302653;border-radius:5px;display:grid;place-items:center;font-size:17px}
+.laser-board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:12px 0;animation:laserHide 1s 5s forwards}.laser-board i{aspect-ratio:1;background:linear-gradient(145deg,#3a315c,#211a3c);border:1px solid #8276ad;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:clamp(13px,3.4vw,22px);font-weight:900;color:#f8fafc;text-shadow:0 1px 4px #000;box-shadow:inset 0 1px 3px #ffffff22}.laser-board i.mirror{background:linear-gradient(135deg,#b9d8ee,#45657f 48%,#d9efff);color:#101827;border:2px solid #e5f4ff;box-shadow:0 0 7px #9bd5ff88,inset 0 0 5px #fff}.laser-board i.mirror-slash{transform:skewY(-8deg)}.laser-board i.mirror-back{transform:skewY(8deg)}@keyframes laserHide{to{opacity:0;visibility:hidden;filter:blur(3px)}}
+.lights-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.lights-grid button{aspect-ratio:1;min-height:48px;background:#302653;padding:0}.lights-grid button.lit{background:#facc15;box-shadow:0 0 15px #facc15}
+.master-colors{display:flex;gap:8px;justify-content:center}.master-colors span{width:34px;height:34px;border-radius:50%;border:2px solid white}
+.symbol-sequence{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:22px}.symbol-row{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;width:100%}.symbol-row span{text-align:center}
+.vessel-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px auto}.vessel{width:150px;height:220px;border:5px solid #cbd5e1;border-top:0;border-radius:8px 8px 28px 28px;position:relative;overflow:hidden;background:linear-gradient(90deg,#ffffff18,#ffffff05);box-shadow:inset 0 0 12px #0005}.vessel-fill{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(180deg,#60a5fa,#2563eb);transition:height .04s linear}.vessel-line{display:none}.hold-fill{touch-action:none;user-select:none;min-height:64px;font-weight:900;letter-spacing:.04em}.hold-fill:active{transform:scale(.98)}
+.laser-board{animation:none!important;opacity:1!important;visibility:visible!important}.laser-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.laser-choice{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:65px;padding:8px;font-size:12px;overflow-wrap:anywhere}.laser-choice span{font-size:22px}.laser-choice:disabled{opacity:.5}.hold-fill{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.vessel{touch-action:none}.tabu-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff7ed,#ffedd5 58%,#fed7aa)!important;border:3px solid #ea580c!important;border-radius:26px!important;color:#7c2d12!important;box-shadow:0 18px 38px #9a34142b, inset 0 1px 0 #fff!important;padding:clamp(18px,4vw,30px)!important}.tabu-card:before{content:"";position:absolute;top:-70px;right:-70px;width:180px;height:180px;border-radius:50%;background:#fb923c20}.tabu-card .tabu-title{font-size:clamp(30px,7vw,48px);text-align:center;line-height:1.1;margin:20px 0 26px;color:#7c2d12}.tabu-card .tabu-forbidden-title{background:linear-gradient(90deg,#9a3412,#c2410c);color:white;border-radius:15px;padding:13px;text-align:center;font-weight:900;letter-spacing:.06em}.tabu-card .tabu-word{background:#fffdf8;border:2px solid #fdba74;border-radius:14px;padding:12px 14px;text-align:center;font-weight:850;font-size:clamp(16px,4vw,20px);box-shadow:0 3px 0 #fed7aa}.tabu-card .tabu-head{font-weight:900;letter-spacing:.18em;font-size:13px;color:#c2410c}.tabu-card .tabu-forbidden-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+/* Vayra refreshed game interfaces */
+.laser-grid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;width:min(100%,560px);margin:14px auto;aspect-ratio:1}.laser-cell{display:flex;align-items:center;justify-content:center;min-width:0;border-radius:7px;background:linear-gradient(145deg,#2e3153,#171a30);border:1px solid #454b73;font-size:clamp(10px,3vw,20px);color:#f8fafc}.laser-cell.port{cursor:pointer;background:linear-gradient(145deg,#0ea5e9,#2563eb);border:2px solid #bfdbfe;font-weight:900;box-shadow:0 2px 8px #2563eb55}.laser-cell.port:active{transform:scale(.92)}.laser-cell.port.selected{outline:3px solid #facc15}.laser-cell.mirror{background:linear-gradient(145deg,#e0f2fe,#93c5fd);color:#0f172a;border:2px solid #f8fafc;font-weight:900}.laser-cell.blank{opacity:.2}.laser-cell.empty-port{opacity:.12}.memory-phase{border:1px solid #8b5cf6;background:linear-gradient(145deg,#2e1065,#1e1b4b);border-radius:16px;padding:14px;text-align:center;font-weight:900;color:#f5f3ff;margin:10px 0}.memory-board.memory-preview div{background:linear-gradient(145deg,#312e81,#4338ca);box-shadow:0 0 8px #6366f155;border:1px solid #818cf8;font-size:clamp(14px,4vw,24px)}.memory-board.memory-hidden div{background:#181a2d;color:transparent;border:1px solid #292d49}.different-card{border:1px solid #8b5cf6;background:linear-gradient(145deg,#312e81,#1e1b4b);border-radius:22px;padding:18px;box-shadow:0 14px 30px #11182766}.different-card .different-title{font-size:clamp(24px,6vw,34px);line-height:1.25;font-weight:950}.different-answer{font-size:18px!important;border:2px solid #a5b4fc!important;border-radius:14px!important;padding:14px!important}.tabu-card{background:linear-gradient(145deg,#fff7ed 0%,#ffedd5 55%,#fed7aa 100%)!important;color:#7c2d12!important;border:4px solid #f97316!important;border-radius:28px!important;box-shadow:0 22px 50px #9a341433,inset 0 0 0 4px #fff7!important;position:relative;padding:22px!important}.tabu-card .tabu-head{display:flex;justify-content:space-between;align-items:center;letter-spacing:.12em;font-size:12px;font-weight:950;color:#c2410c}.tabu-card .tabu-title{background:#7c2d12;color:#fff7ed!important;border-radius:18px;padding:22px 10px;margin:18px 0!important;font-size:clamp(28px,8vw,46px)!important;box-shadow:0 6px 0 #9a3412;letter-spacing:.03em}.tabu-card .tabu-forbidden-title{background:linear-gradient(90deg,#ea580c,#b91c1c);font-size:14px;box-shadow:0 3px 0 #9a3412}.tabu-card .tabu-forbidden-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}.tabu-card .tabu-word{color:#7c2d12!important;background:white!important;border:2px dashed #fb923c!important;border-radius:16px!important;padding:13px 8px!important;font-size:clamp(15px,4vw,19px)!important;font-weight:900!important;box-shadow:0 4px 0 #fed7aa!important}.tabu-card .tabu-note{background:#fffbeb;border:1px solid #fed7aa;border-radius:14px;padding:12px;color:#92400e;font-weight:700}
+</style><style>.film-dots{display:flex;gap:6px;margin-bottom:10px}.film-dots i{flex:1;height:5px;border-radius:9px;background:#ffffff20}.film-dots i.on{background:linear-gradient(90deg,#a78bfa,#f0abfc)}.film-focus{animation:filmFocus 1.1s ease-out}@keyframes filmFocus{from{filter:blur(14px) brightness(.7);transform:scale(1.05)}to{filter:none;transform:none}}.film-hints{text-align:center;font-weight:800;letter-spacing:.14em;color:#e9ddff;background:#ffffff12;border-radius:10px;padding:8px;margin-top:8px;overflow-wrap:anywhere}</style>
+<style>.vessel-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:12px auto}.vessel-svg{width:min(300px,82vw);height:auto;display:block;filter:drop-shadow(0 8px 14px #0006)}.vq-pulse{animation:vqPulse .8s ease-in-out infinite alternate}@keyframes vqPulse{from{opacity:.55}to{opacity:1}}#vesselHint{text-align:center;max-width:320px}</style>
+<style>
+.fg{background:linear-gradient(145deg,#111827,#21143a);border:1px solid #62518a;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 12px 30px #0003}
+.fg-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;letter-spacing:.7px;color:#e9ddff;margin-bottom:10px}
+.fg-top b{font-size:13px;color:#fff;background:#ffffff18;padding:5px 9px;border-radius:20px;letter-spacing:0}
+.fg-dots{display:flex;gap:6px;margin-bottom:12px}.fg-dots i{flex:1;height:5px;border-radius:9px;background:#ffffff20;transition:background .3s}.fg-dots i.on{background:linear-gradient(90deg,#a78bfa,#f0abfc)}
+.fg-stage{position:relative;background:#080812;border-radius:14px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+.fg-main{width:100%;height:100%;object-fit:contain;display:block}
+.fg-new{animation:fgFocus 1s ease-out}@keyframes fgFocus{from{filter:blur(14px) brightness(.7);transform:scale(1.05)}to{filter:none;transform:none}}
+.fg-err{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:#d8c9fa;font-size:13px}
+.fg-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#d8c9fa;padding:10px 2px 2px}.fg-meta b{color:#fff}
+.fg-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fg-chips span{background:#ffffff14;border-radius:20px;padding:5px 10px;font-weight:800;font-size:13px}
+.fg-mask{margin-top:8px;text-align:center;background:#ffffff12;border-radius:10px;padding:8px;font-weight:900;letter-spacing:.18em;color:#e9ddff;overflow-wrap:anywhere;white-space:pre-wrap}
+.fg-mask small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#b8a7e6;margin-bottom:3px;font-weight:700}
+.fg-thumbs{display:flex;gap:7px;overflow-x:auto;padding-top:10px}.fg-thumbs img{width:76px;height:48px;object-fit:cover;border-radius:7px;opacity:.6;border:2px solid transparent;flex:0 0 auto;cursor:pointer}.fg-thumbs img.on{opacity:1;border-color:#a78bfa}
+.fg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fg-grid figure{margin:0;position:relative}.fg-grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;background:#080812}
+.fg-grid figcaption{position:absolute;left:6px;bottom:6px;background:#000a;color:#fff;font-size:11px;padding:2px 7px;border-radius:9px}.fg-grid figure.last img{outline:2px solid #a78bfa}
+.fg-warn{border:1px solid #f59e0b66}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sock = io({ reconnectionDelayMax: 3000 });
+
+let S = null, at = 0, msg = '', toast = '', openHow = {};
+let lightState=[];
+let fillStartedAt=0,fillAnim=null,fillLastMs=0;
+const VESSELS={
+  cylinder:'M55 30 L55 225 Q55 240 70 240 L130 240 Q145 240 145 225 L145 30 Z',
+  glass:'M45 30 L62 232 Q63 240 72 240 L128 240 Q137 240 138 232 L155 30 Z',
+  beaker:'M35 30 L35 228 Q35 240 47 240 L153 240 Q165 240 165 228 L165 30 Z',
+  bottle:'M82 22 L82 70 Q50 90 50 130 L50 228 Q50 240 62 240 L138 240 Q150 240 150 228 L150 130 Q150 90 118 70 L118 22 Z',
+  vase:'M70 30 L70 60 Q40 100 45 170 Q48 225 65 238 L135 238 Q152 225 155 170 Q160 100 130 60 L130 30 Z'
+};
+const vY=pct=>240-210*Math.max(0,Math.min(100,pct))/100;
+// Oyuncunun ekranında görünen su: görünmez bölgeye (hideAt) girince seviye dondurulur.
+function vesselView(fv,ms){const vis=Math.min(fv.hideAt,ms*fv.rate/1000);return{vis,blind:ms*fv.rate/1000>=fv.hideAt};}
+function vesselHTML(fv,rev){
+  const d=VESSELS[fv.shape]||VESSELS.cylinder,yT=vY(fv.target),yH=vY(fv.hideAt);
+  const ms=fillStartedAt?Date.now()-fillStartedAt:fillLastMs;
+  let vis,blind;
+  if(rev&&fv.myLevel!=null){vis=fv.myLevel;blind=false;}else{({vis,blind}=vesselView(fv,ms));}
+  const yW=vY(vis);
+  const ticks=rev&&fv.levels?fv.levels.map(x=>`<line x1="${CLINE_L}" x2="${CLINE_R}" y1="${vY(x.lvl)}" y2="${vY(x.lvl)}" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><text x="${CLINE_R+4}" y="${vY(x.lvl)+3}" font-size="9" fill="#e2e8f0">${esc(String(x.n).slice(0,6))}</text>`).join(''):'';
+  return `<div class="vessel-wrap"><svg class="vessel-svg" viewBox="0 0 230 260" role="img" aria-label="Kap ve hedef çizgisi">
+    <defs><clipPath id="vclip"><path d="${d}"/></clipPath>
+    <linearGradient id="vwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <pattern id="vblind" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#0f172a" fill-opacity=".55"/><rect width="3" height="8" fill="#94a3b8" fill-opacity=".35"/></pattern></defs>
+    <path d="${d}" fill="#ffffff10"/>
+    <g clip-path="url(#vclip)">
+      <rect id="vWater" x="0" width="230" y="${yW}" height="${240-yW+2}" fill="url(#vwater)"/>
+      <rect id="vSurf" x="0" width="230" y="${yW}" height="3" fill="#e0f2fe" opacity=".8"/>
+      <rect x="0" width="230" y="${yT}" height="${yH-yT}" fill="url(#vblind)"/>
+      <text id="vQ" x="100" y="${(yT+yH)/2+8}" text-anchor="middle" font-size="26" font-weight="900" fill="#f8fafc" opacity="${blind&&!rev?1:.45}" class="${blind&&!rev?'vq-pulse':''}">?</text>
+    </g>
+    <path d="${d}" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linejoin="round"/>
+    <line x1="${CLINE_L}" x2="${CLINE_R}" y1="${yT}" y2="${yT}" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="9 5"/>
+    <polygon points="${CLINE_L-2},${yT-6} ${CLINE_L-2},${yT+6} ${CLINE_L+9},${yT}" fill="#fbbf24"/>
+    <text x="${CLINE_R+4}" y="${yT-4}" font-size="10" font-weight="900" fill="#fbbf24">HEDEF</text>${ticks}
+  </svg><div class="mu" id="vesselHint">${rev?'Çizgi ve oyuncuların durduğu seviyeler gösterildi.':fv.submitted?'Dolum kilitlendi. Diğer oyuncular bekleniyor.':'Basılı tut → kap dolar. Su taralı bölgeye girince görünmez olur; bırakarak çizgiye en yakın yerde durdur. Çizgiyi aşma!'}</div></div>`;
+}
+const CLINE_L=18,CLINE_R=190;
+function paintVessel(){
+  const fv=S&&S.fillvessel;if(!fv||!fillStartedAt)return;
+  const ms=Date.now()-fillStartedAt,{vis,blind}=vesselView(fv,ms),y=vY(vis);
+  const w=$('vWater'),sf=$('vSurf'),q=$('vQ'),h=$('vesselHint');
+  if(w){w.setAttribute('y',y);w.setAttribute('height',240-y+2);}
+  if(sf)sf.setAttribute('y',y);
+  if(q){q.setAttribute('opacity',blind?1:.45);q.setAttribute('class',blind?'vq-pulse':'');}
+  if(h)h.textContent=blind?'💧 Su görünmüyor! Çizgiye ulaştığını düşündüğünde bırak…':'Basılı tut… su taralı bölgeye girince görünmez olur.';
+  if(ms>=8000)stopFill();
+}
+function startFill(e){if(!S||S.game!=='fillvessel'||S.mine||fillStartedAt)return;if(e&&e.preventDefault)e.preventDefault();fillStartedAt=Date.now();fillLastMs=0;try{if(e&&e.pointerId!=null)e.currentTarget.setPointerCapture(e.pointerId)}catch(_){};fillAnim=setInterval(paintVessel,30);paintVessel();}
+function stopFill(e){if(e&&e.preventDefault)e.preventDefault();if(!fillStartedAt||!S||S.game!=='fillvessel')return;const elapsed=Math.max(100,Date.now()-fillStartedAt);fillLastMs=elapsed;fillStartedAt=0;clearInterval(fillAnim);fillAnim=null;sock.emit('answer',elapsed);const h=$('vesselHint');if(h)h.textContent='Dolum kilitlendi. Diğer oyuncular bekleniyor.';}
+document.addEventListener('pointerup',stopFill,true);document.addEventListener('pointercancel',stopFill,true);
+function toggleLight(i){if(!S||S.game!=='lightsout'||S.mine)return;const n=4;lightState=lightState.length?lightState.slice():(S.q.lights||[]).slice();[i,i-1,i+1,i-n,i+n].forEach(j=>{if(j>=0&&j<n*n&&!(Math.abs(j-i)===1&&Math.floor(j/n)!==Math.floor(i/n)))lightState[j]=!lightState[j]});draw();}
+function submitLights(){if(!lightState.length)lightState=(S&&S.q&&S.q.lights||[]).slice();if(!S||S.mine)return;sock.emit('answer',lightState.map(x=>x?'1':'0').join(''));}
+let catalog = {
+  musicCategories: ['Türkçe Pop', 'Yabancı Pop', 'Türkçe Rap', 'Yabancı Rap', 'Rock', 'Alternatif', 'Arabesk', 'Türkçe Slow', 'Yabancı Slow', "2000'ler", "2010'lar", '2020 ve sonrası', 'Film müzikleri', 'Dizi müzikleri', 'Oyun müzikleri', 'Karışık'],
+  artistsTr: ['Manifest', 'Oğuzhan Koç', 'Tarkan', 'Sezen Aksu', 'Duman', 'Manga', 'Mor ve Ötesi', 'Barış Manço', 'Teoman', 'Simge', 'Mabel Matiz', 'Hadise', 'Sertab Erener', 'Edis', 'Gülşen', 'Yalın', 'Kenan Doğulu', 'Mustafa Sandal', 'Ajda Pekkan', 'Athena', ' maNga', 'Şebnem Ferah', 'Emre Aydın', 'Pinhani', 'Gripin', 'Model', 'Adamlar', 'Yüzyüzeyken Konuşuruz', 'Madrigal', 'Dolu Kadehi Ters Tut', 'Evdeki Saat', 'Ezhel', 'Ceza', 'Sagopa Kajmer', 'Lvbel C5', 'Motive', 'Uzi', 'Güneş', 'Reynmen', 'Murat Boz', 'İrem Derici', 'Zeynep Bastık', 'Aleyna Tilki', 'Melike Şahin'],
+  artistsEn: ['The Weeknd', 'Taylor Swift', 'Dua Lipa', 'Ed Sheeran', 'Billie Eilish', 'Queen', 'Linkin Park', 'Eminem', 'Adele', 'Coldplay', 'Drake', 'Rihanna', 'Beyoncé', 'Bruno Mars', 'Justin Bieber', 'Ariana Grande', 'Harry Styles', 'Katy Perry', 'Lady Gaga', 'Shakira', 'Imagine Dragons', 'Maroon 5', 'The Beatles', 'Michael Jackson', 'David Guetta', 'Avicii', 'Sia', 'Post Malone', 'Olivia Rodrigo', 'Sabrina Carpenter', 'Miley Cyrus', 'Doja Cat', 'Kendrick Lamar', 'Travis Scott', '50 Cent', 'Kanye West', 'OneRepublic', 'Backstreet Boys', 'ABBA'],
+  filmCategories: ['Hollywood', 'Türk Sineması', 'Marvel', 'DC', 'Animasyon', 'Disney', 'Pixar', 'Harry Potter', 'Bilim Kurgu', 'Aksiyon', 'Komedi', 'Korku', 'Gerilim', 'Fantastik', 'Dram', 'Romantik', 'Macera', 'Suç ve Polisiye', 'Eski Klasikler', 'Yeni Filmler', 'Tüm Zamanların Popüler Filmleri'],
+  filmSeries: ['Marvel Sinematik Evreni', 'DC Evreni', 'Harry Potter', 'Yüzüklerin Efendisi', 'Hızlı ve Öfkeli', 'Karayip Korsanları', 'Transformers', 'Jurassic Park', 'Mission Impossible', 'Star Wars', 'John Wick', 'Spider-Man', 'Batman'],
+};
+
+let cfg = {
+  game: 'tf',
+  difficulty: 'medium',
+  mode: 'solo',
+  rounds: 5,
+  arenaRounds: 1,
+  time: 20,
+  teams: 2,
+  imposterCount: 1,
+  imposterGuessBonus: true,
+  cats: [],
+  mixMode: false,
+  mixGames: ['emoji', 'song', 'film'],
+  mixRoundsPerGame: 2,
+  wordLength: 5,
+  kelimeCategory: 'Tümü',
+  biggerCategory: '',
+  artistSearch: '',
+  seriesSearch: '',
+  showAdmin: false,
+  musicFilter: { categories: [], artists: [], lang: 'all', minYear: '', maxYear: '', onlyPopular: false, randomMix: false },
+  filmFilter: { categories: [], series: [], region: 'all', minYear: '', maxYear: '', popLevel: 'all', randomMix: false },
+};
+
+const MIX_FORBIDDEN = new Set(['codenames', 'werewolf', 'imposter']);
+const DIFF_TR = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
+
+const GAMES = [
+  ['tf', '✅', 'Doğru mu Yanlış mı?', 'Şaşırtıcı bilgiler, hızlı karar', '2–10 kişi · ~5 dk', 'Ekrandaki bilginin doğru mu yanlış mı olduğunu seç; hız bonusunu kap.'],
+  ['guessarena', '🎯', 'Tahmin Arenası / Görsel Tahmin Paketi', 'Dört görsel mini oyunda hedefe yaklaş', '2–10 kişi · ~4 mini oyun', 'Topları say, atışın düşeceği yeri bul, çubuğu açıya getir ve yüzde kesimini tahmin et. Her bölümde en yakın tahmin puan kazanır.'],
+  ['closest', '🎯', 'En Yakın Cevabı Bul', 'Sayıya en çok yaklaşan kazanır', '2–10 kişi · ~5 dk', 'Gerçek sayısal değere en yakın tahmini gir; bireysel veya takım oynanır.'],
+  ['priceguess', '💸', 'Kaç Para?', 'Ünlü, servet ve ürün fiyatını tahmin et', '2–10 kişi · ~5 dk', 'Ünlülerin takipçi sayısını ve servetini; makyaj, araba, oyuncak ve LEGO fiyatlarını tahmin et. En yakın tahmin en yüksek puanı alır.'],
+  ['quiz', '🧠', 'Hızlı Quiz', '4 şık, hız bonuslu yarış', '2–10 kişi · ~5 dk', '4 seçenekten doğru olanı seç; erken ve doğru cevap daha çok puan verir.'],
+  ['liar', '🕵️', 'Hangisi Yalan?', 'Bilgilerden yalanı yakala', '2–10 kişi · ~5 dk', 'Verilen ifadeler arasındaki yanlış/yalan bilgiyi bul.'],
+  ['wyr', '🤔', 'Kimi Seçerdin?', 'İki seçenek, çoğunluk puan alır', '2–10 kişi · ~5 dk', 'İki seçenekten birini seç; çoğunluğun tercihinde yer alan puan kazanır.'],
+  ['ml', '👀', 'Kim Daha Olası?', 'Arkadaşlarından birini seç', '2–10 kişi · ~5 dk', 'Sorudaki duruma en uyan arkadaşını oyla.'],
+  ['emoji', '🎬', 'Emojiden Tahmin Et', 'Film, dizi, oyun ve şarkıları emojilerle çöz', '2–10 kişi · ~5 dk', 'Emojilerin anlattığı film, dizi, oyun veya şarkının adını yaz.'],
+  ['codenames', '🗂️', 'Codenames', '5x5 gizli kelime tahtası (2 Takım)', '4–10 kişi · ~8 dk', 'Takım lideri ipucu+sayı verir; ekip kartları seçer. Siyah kart oyunu bitirir!'],
+  ['werewolf', '🐺', 'Vampir Köylü', 'Gece-gündüz gizli rol ve oylama', '5–10 kişi · ~10 dk', 'Vampir, Doktor, Dedektif ve Köylü rolleriyle gece aksiyonu ve gündüz oylaması yapılır.'],
+  ['tabu', '🗣️', 'Tabu (Takımlı)', 'Yasaklı kelimeleri kullanmadan anlat', '4–12 kişi · ~10 dk', 'Takım arkadaşlarına hedef kelimeyi yasaklı kelimeleri söylemeden anlat; süre içinde tahmin etmeye çalış.'],
+  ['imposter', '🎭', 'Imposter – Gizli Kelime', 'Farklı kelimeyi alan kişiyi bul', '4–10 kişi · ~7 dk', 'Herkes gizli kelimesini görür, sırayla ipucu verir ve oylama ile Imposter’ı arar.'],
+  ['songburst', '🎧', 'Nakarattan Şarkıyı Bil', '0,1 · 0,5 · 1 · 2 saniyelik kesitler', '2–10 kişi · ~4 dk', 'Nakaratın çok kısa parçaları her aşamada iki kez çalar. İlk aşamada bilen en yüksek puanı alır.'],
+  ['song', '🎵', 'Şarkıyı İlk Sen Bil!', 'Kısa dinletiden doğru şarkıyı 4 şık arasından bul', '2–10 kişi · ~6 dk', 'Çalan parçayı dinle; aynı sanatçının dört şarkısı arasından doğru olanı seç. İlk doğru cevap daha çok puan kazandırır.'],
+  ['film', '🎞️', 'Kareden Filmi Bil', 'Gerçek film karelerinden filmi tahmin et', '2–10 kişi · ~6 dk', 'Farklı sahneler sırayla açılır; erken karede bilen en yüksek puanı alır.'],
+  ['pixel', '🧩', 'Pikseli Aç', 'Pikseller açıldıkça kim olduğunu bul', '2–10 kişi · ~6 dk', 'Görsel başta çok pikselli gelir, zamanla netleşir. Erken bilen daha çok puan alır; yanlış tahminden sonra tekrar deneyebilirsin.'],
+  ['wordle', '🟩', 'Wordle', 'Herkes aynı kelimeyi çözer', '2–10 kişi · ~4 dk', 'Aynı gizli Türkçe kelimeyi en fazla 6 denemede bul. Yeşil doğru konumu, sarı kelimedeki harfi gösterir.'],
+  ['kelimelik', '🔤', 'Kelimelik', 'Açılan harflerden kelimeyi kap', '2–10 kişi · ~3 dk', 'Harfler sırayla açılır; istediğin an tahmin gönder. İlk doğru bilen en yüksek puanı alır.'],
+  ['bagdastirici', '🧩', 'Bağdaştırıcı', 'Ortak bağlantıyı bul', '2–10 kişi · ~4 dk', 'Birbiriyle ilişkili kelimeleri ortak bir kavramla bağla. Hazır cevaplar ve oda sahibi değerlendirmesi kullanılır.'],
+  ['palavra', '🎭', 'Palavra', 'Blöf yaz, gerçek cevabı bul', '3–10 kişi · ~5 dk', 'Herkes inandırıcı bir yanlış cevap yazar. Cevaplar anonim karışır; doğru cevabı bul ve başkalarını kandır.'],
+  ['survey', '📊', 'Yüz Kişiye Sorduk', 'Popüler cevabı tahmin et', '2–10 kişi · ~4 dk', 'En popüler cevabı seç; çok kişinin verdiği cevap daha fazla puan kazandırır.'],
+  ['nadir', '🧠', 'En Nadir Cevap', 'En az seçilen şıkkı bul', '2–10 kişi · ~4 dk', 'Yüz Kişiye Sorduk oyununun tersi: Çoktan seçmeli soruda en az seçilen seçenek en yüksek puanı kazandırır.'],
+  ['bigger', '⚖️', 'Hangisi Daha Büyük?', 'Nesnenin boyutunu referansa göre ayarla', '2–10 kişi · ~4 dk', 'İki nesneden birinin gerçek boyu sabittir. Diğer nesnenin boyunu kaydırıcıyla tahmin et; en yakın tahmin en yüksek puanı alır.'],
+  ['logo', '🏷️', 'Logoyu Tanı', 'Marka logolarını tanı', '2–10 kişi · ~5 dk', 'Ekrandaki marka logosunu 4 seçenek arasından bul.'],
+  ['celebrity', '🌟', 'Ünlüyü Tanı', 'Türk ve yabancı ünlüler', '2–10 kişi · ~5 dk', 'Fotoğraftaki Türk veya yabancı ünlünün kim olduğunu seç.'],
+  ['celebritytr', '🇹🇷', 'Türk Ünlüyü Tanı', 'Türk oyuncu, şarkıcı ve tanınmış kişiler', '2–10 kişi · ~5 dk', 'Fotoğraftaki Türk ünlünün kim olduğunu bul.'],
+  ['celebrityworld', '🌍', 'Yabancı Ünlüyü Tanı', 'Dünyaca tanınan yıldızlar', '2–10 kişi · ~5 dk', 'Fotoğraftaki yabancı ünlünün kim olduğunu bul.'],
+  ['celebmerge', '🧑‍🤝‍🧑', 'Ünlü Yüzü Birleştir', 'İki ünlünün birleşik yüzünü tanı', '2–10 kişi · ~5 dk', 'Birleşik portredeki iki ünlüyü 4 seçenek arasından bul.'],
+  ['yks', '🎓', 'YKS Bilgi Arenası', 'TYT ve AYT ezber soruları', '2–10 kişi · ~6 dk', 'TYT/AYT biyoloji ile TYT Türkçe yazım ve noktalama konularından soruları cevapla.'],
+  ['footballer', '⚽', 'Futbolcuyu Tanı', 'Efsaneler ve yıldız futbolcular', '2–10 kişi · ~5 dk', 'Fotoğraftaki futbolcuyu 4 seçenek arasından bul.'],
+  ['clublogo', '🏟️', 'Futbol Kulübü Logosunu Tanı', 'Türk ve yabancı futbol kulüplerinin armaları', '2–10 kişi · ~5 dk', 'Gösterilen kulüp armasının hangi takıma ait olduğunu 4 seçenek arasından bul.'],
+  ['flag', '🏳️', 'Bayrağı Tanı', 'Dünya ülkelerinin bayrakları', '2–10 kişi · ~5 dk', 'Gösterilen bayrağın hangi ülkeye ait olduğunu bul.'],
+  ['universe', '🎥', 'Film & Dizi Evreni', 'Marvel, diziler ve sinema', '2–10 kişi · ~5 dk', 'Marvel, Harry Potter, Star Wars ve popüler dizilerden soruları cevapla.'],
+  ['animation', '🧸', 'Bu Hangi Animasyon?', 'Animasyon ve çizgi film karakterleri', '2–10 kişi · ~4 dk', 'Sorudaki karakterin hangi animasyon veya çizgi filmden olduğunu bul.'],
+  ['proverb', '📜', 'Atasözü / Deyim Tamamla', 'Eksik sözü doğru tamamla', '2–10 kişi · ~3 dk', 'Türk atasözleri ve deyimlerde eksik bırakılan bölümü çoktan seçmeli tamamla.'],
+  ['quote', '🎞️', 'Replikten Diziyi / Filmi Bul', 'Yeşilçam ve dizi replikleri', '2–10 kişi · ~4 dk', 'Replik veya karakter ipucundan yapımı çoktan seçmeli bul.'],
+  ['plate', '🚘', 'Plaka ve Şehir Bilmecesi', 'Plaka kodunu şehirle eşleştir', '2–10 kişi · ~3 dk', 'Türkiye plaka kodlarından şehri bul.'],
+  ['records', '🏆', 'Garip Dünya Rekorları', 'Şaşırtıcı rekorlar ve ilginç bilgiler', '2–10 kişi · ~5 dk', 'Eğlenceli dünya rekorları ve sıra dışı gerçeklerle ilgili çoktan seçmeli soruları cevapla.'],
+  ['memorymatch','🔁','Hafıza Eşleştirme','2 veya 3 tur önceki sembollerle eşleşme sayısını bul','2–10 kişi · ~3 dk','Sembol dizisini incele. Hedef tur ile önceki turun kaç sembolünün aynı olduğunu sayı olarak yaz. En yakın cevap puan alır.'],
+  ['uniqueanswer','🗯️','Benzersiz Cevap','Kimseninkiyle eşleşmeyen cevap yaz','2–10 kişi · ~3 dk','Herkes aynı açık uçlu soruyu alır. Başka kimsenin yazmadığı cevaplar puan kazanır.'],
+  ['shadetile','🎨','Farklı Ton','36 kare içindeki farklı tonu bul','2–10 kişi · ~2 dk','Birbirine çok benzeyen 36 renk karesinden farklı tonu seç.'],
+  ['mastermind','🔐','Şifre Kırıcı','Gizli renk şifresini çöz','2–10 kişi · ~4 dk','Dört renkli gizli diziyi dene. İpuçları doğru renk ve doğru konum sayısını gösterir.'],
+  ['lightsout','💡','Işıkları Söndür','Komşu kareleri de değiştirerek hepsini söndür','2–10 kişi · ~3 dk','Bir kareye dokununca kendisi ve komşuları değişir. Tüm ışıkları kapat.'],
+  ['smallestunique','🔢','Benzersiz En Küçük','Kimsenin seçmediği en küçük sayıyı seç','2–10 kişi · ~2 dk','1–100 arasında bir sayı seç. Aynı sayıyı seçenler elenir; en küçük benzersiz sayı kazanır.'],
+  ['locationmemory','🧠','Konum Hafızası','9×9 karede nesnelerin yerini hatırla','2–10 kişi · ~3 dk','Nesnelerin kısa süre göründüğü 9×9 tahtayı incele. Sonra sorulan nesnenin koordinatını seç.'],
+  ['lasermirrors','🪞','Lazer Aynaları','9×9 aynalı düzlemde çıkışı bul','2–10 kişi · ~3 dk','Aynaların yönünü takip ederek ışının hangi çıkıştan çıkacağını bul.'],
+  ['fillvessel','🥛','Kabı Doldur','Görünmez son kısımda çizgiye yaklaş','2–10 kişi · ~3 dk','Kapta sarı bir hedef çizgisi var. Butona basılı tuttukça su dolar ama çizgiye yaklaşınca su görünmez olur; son kısmı tahminle durdur. Çizgiyi aşarsan puanın hızla düşer.'],
+  ['different','🧩','Farklı Ol','Geçerli ama az söylenen cevabı bul','2–10 kişi · ~3 dk','Herkes aynı açık uçlu soruya cevap verir. Cevap geçerliyse ve az kişi söylediyse daha çok puan alırsın; hatalı cevap sıfır puandır.']
+];
+
+const GN = Object.fromEntries(GAMES.map(g => [g[0], g[2]]));
+const GE = Object.fromEntries(GAMES.map(g => [g[0], g[1]]));
+const K = { memorymatch: 'num', uniqueanswer: 'txt', shadetile: 'opt', mastermind: 'txt', lightsout: 'txt', smallestunique: 'num', locationmemory: 'opt', lasermirrors: 'opt', fillvessel: 'num', different: 'txt', guessarena: 'num', closest: 'num', priceguess: 'num', emoji: 'txt', song: 'opt', songburst: 'opt', film: 'txt', pixel: 'txt', kelimelik: 'txt', bagdastirici: 'txt', yks: 'opt', nadir: 'opt', tabu: 'txt', bigger: 'num', animation: 'opt', records: 'opt' };
+const AVATARS = ['🦊','🐼','🐸','🦄','🐙','🐯','🐵','🦁','🐨','🐧','🐲','🐺','🐹','🐻','🐰','🦋','🐢','🐬','🦖'];
+let selectedAvatar = (()=>{try{return localStorage.getItem('avatar')||'🦊'}catch(e){return '🦊'}})();
+function chooseAvatar(a){selectedAvatar=a;try{localStorage.setItem('avatar',a)}catch(e){};draw();}
+
+const urlCode = new URLSearchParams(location.search).get('oda') || '';
+const save = o => { try { localStorage.setItem('ses', JSON.stringify(o)); } catch (e) {} };
+
+fetch('/catalog').then(r => r.ok ? r.json() : null).then(d => {
+  if (d) { catalog = { ...catalog, ...d }; draw(); }
+}).catch(() => {});
+
+sock.on('connect', () => {
+  let x = null;
+  try { x = JSON.parse(localStorage.getItem('ses')); } catch (e) {}
+  if (x && x.code && x.key) {
+    sock.emit('rejoin', x.code, x.key, r => {
+      if (r && r.err) { localStorage.removeItem('ses'); S = null; draw(); }
+    });
+  }
+});
+let skew = 0, lastTimerCue=0;
+sock.on('s', s => { const old=S; if(!S||S.round!==s.round||S.game!==s.game){lightState=[];fillStartedAt=0;fillLastMs=0;clearInterval(fillAnim);} S = s; at = Date.now(); msg = ''; if (s.q && s.q.serverNow) skew = s.q.serverNow - Date.now(); if(old && old.phase!==s.phase && s.phase==='reveal') playGameSound('reveal'); else if(old && old.phase!==s.phase && s.phase==='end') playGameSound('champion'); else if(old && old.round!==s.round && s.phase==='question') playGameSound('start'); draw(); });
+sock.on('toast', t => { toast = t; if(/yanlış|hata|kaynak bulunamadı/i.test(t)) playGameSound('wrong'); draw(); setTimeout(() => { if (toast === t) { toast = ''; draw(); } }, 3000); });
+sock.on('kicked', () => { localStorage.removeItem('ses'); S = null; msg = 'Oda sahibi seni odadan çıkardı.'; draw(); });
+sock.on('disconnect', () => { msg = 'Bağlantı koptu. Yeniden bağlanılıyor…'; draw(); });
+
+// Lightweight synthesized game cues (no external audio files required).
+let cueCtx=null, lastCueAt=0;
+function playGameSound(kind){ try{ if(!unlocked)return; const now=Date.now(); if(now-lastCueAt<180)return;lastCueAt=now; cueCtx=cueCtx||new (window.AudioContext||window.webkitAudioContext)(); if(cueCtx.state==='suspended')cueCtx.resume(); const tones={start:[660,880],reveal:[880,660,440],wrong:[180,130],correct:[660,990],champion:[523,659,784,1047],tick:[440]}; const seq=tones[kind]||tones.tick; seq.forEach((hz,i)=>{const o=cueCtx.createOscillator(),g=cueCtx.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.0001,cueCtx.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.12,cueCtx.currentTime+i*.11+.015);g.gain.exponentialRampToValueAtTime(.0001,cueCtx.currentTime+i*.11+.095);o.connect(g);g.connect(cueCtx.destination);o.start(cueCtx.currentTime+i*.11);o.stop(cueCtx.currentTime+i*.11+.1);});}catch(e){} }
+
+const SIL = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const au = new Audio();
+au.preload = 'auto';
+let audMsg = '', vol = 0.8, auKey = '', auTimers = [], unlocked = false;
+try { vol = parseFloat(localStorage.getItem('vol')) || 0.8; } catch (e) {}
+au.volume = vol;
+document.addEventListener('pointerdown', () => {
+  if (unlocked) return;
+  unlocked = true;
+  if (!au.src) { au.src = SIL; au.play().then(() => au.pause()).catch(() => { unlocked = false; }); }
+});
+const setAud = m => { audMsg = m; const e = $('aust'); if (e) e.textContent = m; };
+const eq = on => { const e = $('eqb'); if (e) e.classList.toggle('on', on); };
+const setVol = v => { vol = +v; au.volume = vol; try { localStorage.setItem('vol', vol); } catch (e) {} };
+function stopAud() { auTimers.forEach(clearTimeout); auTimers = []; try { au.pause(); } catch (e) {} eq(false); }
+function startClip(q, sync) {
+  stopAud();
+  setAud('⏳ Yükleniyor…');
+  au.onerror = () => setAud('⚠️ Müzik yüklenemedi. “Başlat” ile tekrar dene.');
+  au.src = q.audio;
+  au.load();
+  const late = sync ? Math.max(0, Date.now() + skew - q.playAt) : 0;
+  if (late > q.clipSec * 1000) { setAud('Parça bitti. 🔁 ile tekrar dinleyebilirsin.'); return; }
+  const start = () => {
+    try { au.currentTime = q.seek + late / 1000; } catch (e) {}
+    au.volume = vol;
+    au.play().then(() => {
+      setAud('🎶 Çalıyor…'); eq(true);
+      auTimers.push(setTimeout(() => { au.pause(); eq(false); setAud('Parça bitti. 🔁 ile tekrar dinleyebilirsin.'); }, q.clipSec * 1000 - late));
+    }).catch(() => setAud('👆 Sesi başlatmak için “Başlat”a dokun.'));
+  };
+  const go = () => { if (au.readyState >= 1) start(); else au.addEventListener('loadedmetadata', start, { once: true }); };
+  const wait = sync ? q.playAt - (Date.now() + skew) : 0;
+  auTimers.push(setTimeout(go, Math.max(0, wait)));
+}
+function songSync() {
+  const q = S && (S.game === 'song' || S.game === 'songburst') && S.phase === 'question' && S.q && S.q.audio ? S.q : null;
+  if (!q) { if (auKey) { stopAud(); auKey = ''; } return; }
+  const key = q.audio + '|' + q.playAt;
+  if (key === auKey) return;
+  auKey = key;
+  startClip(q, true);
+}
+const playNow = () => { if (S && S.q && S.q.audio) { auKey = S.q.audio + '|' + S.q.playAt; startClip(S.q, false); } };
+const songUI = q => q.loading ? '<div class="mu">⏳ Şarkı hazırlanıyor…</div>' : `<div class="scene-box" style="text-align:center">
+  <div class="eq ${au.paused ? '' : 'on'}" id="eqb"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="mu" id="aust">${esc(audMsg || 'Hazırlanıyor…')}</div>
+  <div class="row"><button type="button" class="sm b" onclick="playNow()">🔊 Başlat / 🔁 Tekrar</button>
+  <input id="vol" type="range" min="0" max="1" step="0.05" value="${vol}" oninput="setVol(this.value)"></div>
+  <div class="mu">${q.stageDurations ? `Aşama ${Math.floor((q.stage||0)/2)+1}/4 · ${q.clipSec} saniyelik kesit · Her kesit iki kez` : 'Müzik önizlemeleri: Apple/iTunes · Deezer'}</div>
+
+  </div>`;
+const pixelUI = q => {
+  if (q.loading) return '<div class="mu">⏳ Görsel hazırlanıyor…</div>';
+  const sc = q.unlockedScenes || [], cur = sc[sc.length - 1];
+  if (!cur) return '';
+  return `<div class="mu">Seviye ${q.sceneIndex + 1}/${q.totalScenes} · <span id="nf"></span></div>
+  <canvas id="pxc" class="frame" data-src="${esc(cur.img)}" data-cells="${cur.cells}"></canvas>
+  <div class="mu">Görseller: Wikimedia Commons (özgür lisanslı)</div>`;
+};
+const pxImgs = {};
+function pxPaint(c, im) {
+  const cells = +c.dataset.cells, W = 360, H = Math.round(W * im.naturalHeight / im.naturalWidth);
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  if (!cells) { g.drawImage(im, 0, 0, W, H); return; }
+  const sw = cells, sh = Math.max(1, Math.round(cells * H / W));
+  g.imageSmoothingEnabled = true; g.drawImage(im, 0, 0, sw, sh);
+  g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, sw, sh, 0, 0, W, H);
+}
+function pxDraw() {
+  const c = $('pxc'); if (!c) return;
+  const src = c.dataset.src, im = pxImgs[src];
+  if (im && im.complete && im.naturalWidth) return pxPaint(c, im);
+  const n = new Image(); n.referrerPolicy = 'no-referrer';
+  n.onload = () => { pxImgs[src] = n; const cc = $('pxc'); if (cc && cc.dataset.src === src) pxPaint(cc, n); };
+  n.onerror = () => { const cc = $('pxc'); if (cc) cc.insertAdjacentHTML('afterend', '<div class="mu">⚠️ Görsel yüklenemedi, sıradaki seviye gelecek.</div>'); };
+  n.src = src;
+}
+function catChipsHTML() {
+  const g = cfg.game, list = g === 'pixel' ? catalog.pixelCats : (catalog.qCats || {})[g];
+  if (cfg.mixMode || !list || !list.length) return '';
+  return `<div class="card"><h2>Kategoriler</h2><div class="chips">${list.map(c => `<button type="button" class="chip ${cfg.cats.includes(c) ? 'on' : ''}" data-v="${esc(c)}" onclick="toggleCat(this.dataset.v)">${esc(c)}</button>`).join('')}</div><div class="mu">Hiçbirini seçmezsen hepsi gelir.</div></div>`;
+}
+const toggleCat = c => { const i = cfg.cats.indexOf(c); if (i < 0) cfg.cats.push(c); else cfg.cats.splice(i, 1); draw(); };
+let lastFilmImg = '';
+// Kare önce sunucudan (/film-img/…) istenir; yüklenemezse doğrudan TMDB adresi denenir; o da olmazsa uyarı gösterilir.
+const filmImgErr = el => {
+  if (el.dataset.alt && !el.dataset.tried) { el.dataset.tried = '1'; el.src = el.dataset.alt; return; }
+  el.style.visibility = 'hidden';
+  const w = el.parentElement;
+  if (w && !w.querySelector('.fg-err')) w.insertAdjacentHTML('beforeend', '<div class="fg-err">Bu kare yüklenemedi. Sıradaki kareyi bekle.</div>');
+};
+const filmSwap = el => {
+  const m = document.getElementById('fgMain'); if (!m) return;
+  m.removeAttribute('data-tried'); m.dataset.alt = el.dataset.alt || ''; m.style.visibility = ''; m.src = el.dataset.src;
+  const e = m.parentElement && m.parentElement.querySelector('.fg-err'); if (e) e.remove();
+  document.querySelectorAll('.fg-thumbs img').forEach(i => i.classList.toggle('on', i === el));
+};
+const filmUI = q => {
+  if (q.loading) return '<div class="card fg-loading"><div class="mu">🎞️ Sahne hazırlanıyor…</div><div class="skeleton" style="height:210px;border-radius:14px"></div></div>';
+  if (q.skipped) return `<div class="card fg-warn">⚠️ ${esc(q.t)}<div class="mu">${esc(q.x)}</div></div>`;
+  const f = q.film;
+  if (!f || !f.frames || !f.frames.length) return '<div class="card mu">Bu tur için kare bulunamadı. Yeni tur hazırlanıyor.</div>';
+  const done = Boolean(f.answer);
+  const head = `<div class="fg-top"><span>${done ? '🎞️ TÜM KARELER' : '🎬 SAHNE KARESİ'}</span><b>Kare ${f.index + 1} / ${f.total}</b></div>`;
+  const dots = `<div class="fg-dots">${Array.from({ length: f.total }, (_, i) => `<i class="${i <= f.index ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (done) {
+    return `<section class="fg">${head}${dots}
+      <div class="fg-grid">${f.frames.map((x, i) => `<figure class="${i === f.index ? 'last' : ''}"><img src="${esc(x.img)}" data-alt="${esc(x.alt)}" alt="Kare ${i + 1}" loading="lazy" referrerpolicy="no-referrer" onerror="filmImgErr(this)"><figcaption>Kare ${i + 1}</figcaption></figure>`).join('')}</div>
+    </section>`;
+  }
+  const cur = f.frames[f.frames.length - 1];
+  const isNew = cur.img !== lastFilmImg; lastFilmImg = cur.img;
+  const h = f.hints || {};
+  const chips = [h.year ? `📅 ${esc(h.year)}` : '', h.cat ? `🎭 ${esc(h.cat)}` : ''].filter(Boolean);
+  const letters = h.initials ? ['Baş harfler', h.initials] : h.mask ? [h.trName ? 'Türkçe adı' : 'Adı', h.mask] : null;
+  return `<section class="fg">${head}${dots}
+    <div class="fg-stage"><img id="fgMain" class="fg-main ${isNew ? 'fg-new' : ''}" src="${esc(cur.img)}" data-alt="${esc(cur.alt)}" alt="Filme ait sahne karesi" referrerpolicy="no-referrer" onerror="filmImgErr(this)"></div>
+    <div class="fg-meta"><span>Şimdi bilirsen <b>${f.pts}</b> puan</span><span id="nf" data-np="${f.nextPts || ''}"></span></div>
+    ${chips.length ? `<div class="fg-chips">${chips.map(c => `<span>${c}</span>`).join('')}</div>` : ''}
+    ${letters ? `<div class="fg-mask"><small>${letters[0]}</small>${esc(letters[1])}</div>` : ''}
+    ${f.frames.length > 1 ? `<div class="fg-thumbs">${f.frames.map((x, i) => `<img src="${esc(x.img)}" data-src="${esc(x.img)}" data-alt="${esc(x.alt)}" alt="Önceki kare ${i + 1}" class="${i === f.frames.length - 1 ? 'on' : ''}" onclick="filmSwap(this)" referrerpolicy="no-referrer">`).join('')}</div>` : ''}
+  </section>`;
+};
+let audioCtx = null;
+function playClip(notes, sec) {
+  if (!Array.isArray(notes) || !notes.length) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const step = Math.min(0.45, (sec || 6) / notes.length);
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * step);
+      gain.gain.setValueAtTime(0.08, now + i * step);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (i + 1) * step - 0.02);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * step);
+      osc.stop(now + (i + 1) * step);
+    });
+  } catch (e) {}
+}
+
+const getName = () => {
+  const el = $('nm');
+  const v = el ? el.value.trim() : '';
+  if (!v) { msg = 'Önce kullanıcı adını yaz.'; draw(); return ''; }
+  try { localStorage.setItem('nm', v); } catch (e) {}
+  return v;
+};
+function waitForSocket(timeoutMs=10000){return new Promise((resolve,reject)=>{if(sock.connected)return resolve();let done=false;const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);sock.off('connect',onConnect);sock.off('connect_error',onError);ok?resolve():reject(new Error('Sunucuya bağlanılamadı. Sunucu adresini ve bağlantını kontrol et.'));};const onConnect=()=>finish(true);const onError=()=>{};const timer=setTimeout(()=>finish(false),timeoutMs);sock.once('connect',onConnect);sock.on('connect_error',onError);sock.connect();});}
+function emitAck(event,args,timeoutMs=10000){return new Promise((resolve,reject)=>{sock.timeout(timeoutMs).emit(event,...args,(err,r)=>{if(err)reject(new Error('Sunucu yanıt vermedi.'));else resolve(r);});});}
+const mk = async () => { const n=getName(); if(!n)return; try{msg='Sunucuya bağlanılıyor…';draw();await waitForSocket();msg='Oda oluşturuluyor…';draw();const r=await emitAck('create',[n,selectedAvatar]);if(!r||r.err)throw new Error((r&&r.err)||'Oda oluşturulamadı.');save(r);msg='';sock.emit('lobby:config',{game:cfg.game,mixMode:cfg.mixMode,mixGames:cfg.mixGames});}catch(e){msg=e.message||'Oda oluşturulamadı.';draw();} };
+const jn = async () => {const n=getName();const cd=$('cd')?$('cd').value.trim().toUpperCase():'';if(!n)return;if(!cd){msg='Oda kodunu yaz.';draw();return;}try{msg='Sunucuya bağlanılıyor…';draw();await waitForSocket();msg='Odaya katılınıyor…';draw();const r=await emitAck('join',[cd,n,selectedAvatar]);if(!r||r.err)throw new Error((r&&r.err)||'Odaya katılınamadı.');save(r);msg='';}catch(e){msg=e.message||'Odaya katılınamadı.';draw();}};
+function sendBiggerGuess(max){const el=$('heightGuess');if(!el)return;const min=.05;const value=min*Math.pow(Math.max(1,Number(max)/min),Number(el.value)/100);sock.emit('answer',Number(value.toFixed(3)));}
+const parseNum = t => {
+  t = t.replace(/\s/g, '');
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return Number(t);
+};
+const sendAns = () => {
+  const el = $('ans');
+  if (!el || !S) return;
+  const t = el.value.trim();
+  if (!t) return;
+  if (K[S.game] === 'txt') {
+    sock.emit('answer', t);
+    el.value = '';
+    return;
+  }
+  const v = parseNum(t);
+  if (Number.isFinite(v)) { sock.emit('answer', v); el.value = ''; }
+};
+const leaveRoom = () => { sock.emit('leave'); try { localStorage.removeItem('ses'); } catch (e) {} S = null; draw(); };
+const copyLink = b => {
+  const l = location.origin + '/?oda=' + S.code;
+  (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject())
+    .then(() => { b.textContent = 'Kopyalandı ✓'; }, () => prompt('Bağlantı:', l));
+};
+const syncLobbyConfig = () => { if (S && S.host === S.me && S.phase === 'lobby') sock.emit('lobby:config', { game: cfg.game, mixMode: cfg.mixMode, mixGames: cfg.mixGames }); };
+const setCfg = (k, el) => { cfg[k] = isNaN(el.value) ? el.value : +el.value; syncLobbyConfig(); draw(); };
+const toggleHow = (id, ev) => { if (ev) ev.stopPropagation(); openHow[id] = !openHow[id]; draw(); };
+
+function toggleChip(el, f, k, max) { toggleArrItem(cfg[f][k], el.dataset.v, max); }
+function toggleArrItem(arr, val, maxLen = 12) {
+  const i = arr.indexOf(val);
+  if (i >= 0) arr.splice(i, 1);
+  else if (arr.length < maxLen) arr.push(val);
+  draw();
+}
+
+function toggleMixGame(gid) {
+  if (MIX_FORBIDDEN.has(gid)) {
+    toast = 'Codenames, Vampir Köylü ve Imposter Karma Mod ile uyumlu değildir.';
+    draw();
+    return;
+  }
+  const idx = cfg.mixGames.indexOf(gid);
+  if (idx >= 0) {
+    cfg.mixGames.splice(idx, 1);
+  } else {
+    cfg.mixGames.push(gid);
+  }
+  syncLobbyConfig();
+  draw();
+}
+
+function moveMixGame(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= cfg.mixGames.length) return;
+  const tmp = cfg.mixGames[idx];
+  cfg.mixGames[idx] = cfg.mixGames[target];
+  cfg.mixGames[target] = tmp;
+  draw();
+}
+
+function addCatalogItem(kind) {
+  if (kind === 'artist') {
+    const name = ($('admArtName') && $('admArtName').value) || '';
+    const region = ($('admArtReg') && $('admArtReg').value) || 'tr';
+    sock.emit('catalog:add', { kind: 'artist', name, region }, res => {
+      if (res && res.ok) {
+        if (region === 'en' && !catalog.artistsEn.includes(name.trim())) catalog.artistsEn.push(name.trim());
+        if (region === 'tr' && !catalog.artistsTr.includes(name.trim())) catalog.artistsTr.push(name.trim());
+        toast = 'Sanatçı eklendi ✓';
+      } else toast = (res && res.err) || 'Eklenemedi';
+      draw();
+    });
+  } else if (kind === 'series') {
+    const name = ($('admSerName') && $('admSerName').value) || '';
+    sock.emit('catalog:add', { kind: 'series', name }, res => {
+      if (res && res.ok) {
+        if (!catalog.filmSeries.includes(name.trim())) catalog.filmSeries.push(name.trim());
+        toast = 'Film serisi eklendi ✓';
+      } else toast = (res && res.err) || 'Eklenemedi';
+      draw();
+    });
+  } else if (kind === 'song') {
+    const title = ($('admSongTitle') && $('admSongTitle').value) || '';
+    const artist = ($('admSongArtist') && $('admSongArtist').value) || '';
+    const genre = ($('admSongGenre') && $('admSongGenre').value) || 'Karışık';
+    const year = ($('admSongYear') && $('admSongYear').value) || 2022;
+    const difficulty = ($('admSongDiff') && $('admSongDiff').value) || 'medium';
+    sock.emit('catalog:add', { kind: 'song', title, artist, genre, year, difficulty, lang: 'tr' }, res => {
+      toast = (res && res.ok) ? 'Yeni şarkı kaydı eklendi ✓' : ((res && res.err) || 'Eklenemedi');
+      draw();
+    });
+  } else if (kind === 'film') {
+    const title = ($('admFilmTitle') && $('admFilmTitle').value) || '';
+    const category = ($('admFilmCat') && $('admFilmCat').value) || 'Hollywood';
+    const series = ($('admFilmSer') && $('admFilmSer').value) || '';
+    const year = ($('admFilmYear') && $('admFilmYear').value) || 2022;
+    const difficulty = ($('admFilmDiff') && $('admFilmDiff').value) || 'medium';
+    const images = ($('admFilmImgs') && $('admFilmImgs').value) || '';
+    sock.emit('catalog:add', { kind: 'film', title, category, series, year, difficulty, images }, res => {
+      toast = (res && res.ok) ? 'Yeni film sahnesi eklendi ✓' : ((res && res.err) || 'Eklenemedi');
+      draw();
+    });
+  }
+}
+
+const PRESET_PACKS={'Ofis':['quiz','liar','wyr','survey','proverb','quote'],'Aile':['tf','emoji','animation','records','proverb','plate'],'Futbol gecesi':['footballer','clublogo','closest','quiz','records'],'YKS kampı':['yks','quiz','closest','tf','wordle'],'90’lar nostaljisi':['song','songburst','quote','film','emoji'],'Arkadaş Gecesi':['wyr','ml','palavra','emoji','survey','nadir'],'Film-Dizi':['film','emoji','quote','animation','pixel','celebmerge'],'Bilim ve Merak':['quiz','tf','closest','liar','yks','survey'],'Müzik Festivali':['song','songburst','quote','emoji','survey','nadir'],'Spor Arenası':['footballer','clublogo','closest','quiz','records','tf'],'Hız ve Refleks':['fillvessel','closest','smallestunique','memorymatch','lightsout'],'Kelime Düellosu':['wordle','kelimelik','palavra','bagdastirici','uniqueanswer','nadir'],'Türkçe Kampı':['yks','quiz','proverb','quote','tf','liar'],'Popüler Kültür':['film','song','celebrity','celebritytr','emoji','pixel']};
+function applyPreset(name){cfg.mixMode=true;cfg.mixGames=[...PRESET_PACKS[name]||[]];cfg.mixRoundsPerGame=2;cfg.mixGameRounds={};cfg.game=cfg.mixGames[0]||'quiz';syncLobbyConfig();draw();}
+
+function launchGame(gid) {
+  if (cfg.mixMode) return;
+  cfg.game = gid;
+  sock.emit('start', cfg);
+}
+
+function gameCardsHTML(pick) {
+  const groups = [
+    ['🧠 Zekâ ve Hafıza', ['memorymatch','locationmemory','lasermirrors','mastermind','lightsout','shadetile','smallestunique','closest','guessarena','bigger','wordle','kelimelik','bagdastirici']],
+    ['💸 Tahmin ve Fiyat', ['priceguess']],
+    ['🎯 Refleks ve Zamanlama', ['fillvessel']],
+    ['🎉 Parti ve Sosyal', ['uniqueanswer','different','wyr','ml','survey','nadir','palavra']],
+    ['🤝 Bambaşka · Takımlı Oyunlar', ['codenames','tabu','werewolf','imposter']],
+    ['❓ Bilgi ve Quiz', ['tf','quiz','liar','yks','animation','records','proverb','quote','plate','universe']],
+    ['🎵 Müzik ve Sinema', ['song','songburst','film','pixel','emoji']],
+    ['🌟 Görsel Tahmin', ['logo','celebrity','celebritytr','celebrityworld','celebmerge','footballer','clublogo','flag']]
+  ];
+  const card = id => {
+    const g=GAMES.find(x=>x[0]===id); if(!g)return '';
+    const [gid,em,title,desc,meta,how]=g;
+    const isSel=pick&&!cfg.mixMode&&cfg.game===gid;
+    const isMixForb=pick&&cfg.mixMode&&MIX_FORBIDDEN.has(gid);
+    const isMixSel=pick&&cfg.mixMode&&cfg.mixGames.includes(gid);
+    return `<div class="gc ${isSel||isMixSel?'sel':''} ${isMixForb?'disabled':''}" ${pick?`onclick="${cfg.mixMode?`toggleMixGame('${gid}')`:`cfg.game='${gid}';syncLobbyConfig();draw()`}"`:''}><div><div class="ge">${em}</div><b>${esc(title)}</b><div>${esc(desc)}</div><div class="mu">${esc(meta)} · ${esc(DIFF_TR[cfg.difficulty]||'Orta')}</div>${isMixForb?'<div class="mu" style="color:#fca5a5">Karma Mod’da seçilemez</div>':''}</div><div style="margin-top:8px">${pick&&!cfg.mixMode?`<button type="button" class="launch ${isSel?'o':'x'}" onclick="event.stopPropagation();launchGame('${gid}')">▶ ${isSel?'Bu Oyunu Başlat':'Başlat'}</button>`:''}<button type="button" class="sm x" onclick="event.stopPropagation();toggleHow('${gid}',event)">${openHow[gid]?'Kapat':'Nasıl oynanır'}</button>${openHow[gid]?`<div class="howto">${esc(how)}</div>`:''}</div></div>`;
+  };
+  return groups.map(([name,ids])=>`<h3 style="margin-top:20px">${name}</h3><div class="grid">${ids.map(card).join('')}</div>`).join('')+
+    `<h3 style="margin-top:20px">🎮 Diğer Oyunlar</h3><div class="grid">${GAMES.filter(g=>!groups.some(x=>x[1].includes(g[0]))).map(g=>card(g[0])).join('')}</div>`;
+}
+function mediaFiltersHTML() {
+  const showSong = cfg.game === 'song' || (cfg.mixMode && cfg.mixGames.includes('song'));
+  const showFilm = cfg.game === 'film' || (cfg.mixMode && cfg.mixGames.includes('film'));
+  if (!showSong && !showFilm) return '';
+
+  let out = '';
+  if (showSong) {
+    const mf = cfg.musicFilter;
+    const allArt = [...(catalog.artistsTr || []), ...(catalog.artistsEn || [])]
+      .filter(a => !cfg.artistSearch.trim() || a.toLowerCase().includes(cfg.artistSearch.trim().toLowerCase()));
+    out += `<div class="card">
+      <h2>🎵 Şarkıyı İlk Sen Bil! – Filtreler</h2>
+      <div class="row">
+        <button type="button" class="sm x" onclick="cfg.musicFilter.categories=[...catalog.musicCategories];draw()">Tümünü Seç</button>
+        <button type="button" class="sm x" onclick="cfg.musicFilter.categories=[];cfg.musicFilter.artists=[];draw()">Seçimi Temizle</button>
+      </div>
+      <div class="mu">Kategoriler / Dönemler (${mf.categories.length} seçili)</div>
+      <div class="chips">${(catalog.musicCategories || []).map(c => `<button type="button" class="chip ${mf.categories.includes(c) ? 'on' : ''}" data-v="${esc(c)}" onclick="toggleChip(this,'musicFilter','categories',60)">${esc(c)}</button>`).join('')}</div>
+      <input id="artSearch" placeholder="Sanatçı ara..." value="${esc(cfg.artistSearch)}" oninput="cfg.artistSearch=this.value;draw()">
+      <div class="chips">${allArt.slice(0, 80).map(a => `<button type="button" class="chip ${mf.artists.includes(a) ? 'on' : ''}" data-v="${esc(a)}" onclick="toggleChip(this,'musicFilter','artists',80)">${esc(a)}</button>`).join('')}</div>
+      <div class="row">
+        <select onchange="cfg.musicFilter.lang=this.value;draw()">
+          <option value="all" ${mf.lang === 'all' ? 'selected' : ''}>Tüm Diller</option>
+          <option value="tr" ${mf.lang === 'tr' ? 'selected' : ''}>Yalnızca Türkçe</option>
+          <option value="en" ${mf.lang === 'en' ? 'selected' : ''}>Yalnızca Yabancı</option>
+        </select>
+        <input type="number" placeholder="Min Yıl" value="${esc(mf.minYear)}" onchange="cfg.musicFilter.minYear=this.value;draw()">
+        <input type="number" placeholder="Max Yıl" value="${esc(mf.maxYear)}" onchange="cfg.musicFilter.maxYear=this.value;draw()">
+      </div>
+      <div class="chips">
+        <button type="button" class="chip ${mf.onlyPopular ? 'on' : ''}" onclick="cfg.musicFilter.onlyPopular=!cfg.musicFilter.onlyPopular;draw()">⭐ Sadece Popüler</button>
+        <button type="button" class="chip ${mf.randomMix ? 'on' : ''}" onclick="cfg.musicFilter.randomMix=!cfg.musicFilter.randomMix;draw()">🎲 Rastgele Karışık</button>
+      </div>
+      <div class="mu">Katalogda ${catalog.musicCount || 20} kayıt hazır · Seçilen filtreler sunucuda ortak uygulanır.</div>
+    </div>`;
+  }
+
+  if (showFilm) {
+    const ff = cfg.filmFilter;
+    const filteredSer = (catalog.filmSeries || [])
+      .filter(s => !cfg.seriesSearch.trim() || s.toLowerCase().includes(cfg.seriesSearch.trim().toLowerCase()));
+    out += `<div class="card">
+      <h2>🎞️ Filmden Kareyi Bil! – Filtreler</h2>
+      <div class="row">
+        <button type="button" class="sm x" onclick="cfg.filmFilter.categories=[...catalog.filmCategories];draw()">Tümünü Seç</button>
+        <button type="button" class="sm x" onclick="cfg.filmFilter.categories=[];cfg.filmFilter.series=[];draw()">Seçimi Temizle</button>
+      </div>
+      <div class="mu">Kategoriler (${ff.categories.length} seçili)</div>
+      <div class="chips">${(catalog.filmCategories || []).map(c => `<button type="button" class="chip ${ff.categories.includes(c) ? 'on' : ''}" data-v="${esc(c)}" onclick="toggleChip(this,'filmFilter','categories',15)">${esc(c)}</button>`).join('')}</div>
+      <input id="serSearch" placeholder="Film serisi / evreni ara..." value="${esc(cfg.seriesSearch)}" oninput="cfg.seriesSearch=this.value;draw()">
+      <div class="chips">${filteredSer.map(s => `<button type="button" class="chip ${ff.series.includes(s) ? 'on' : ''}" data-v="${esc(s)}" onclick="toggleChip(this,'filmFilter','series',15)">${esc(s)}</button>`).join('')}</div>
+      <div class="row">
+        <select onchange="cfg.filmFilter.region=this.value;draw()">
+          <option value="all" ${ff.region === 'all' ? 'selected' : ''}>Tümü</option>
+          <option value="tr" ${ff.region === 'tr' ? 'selected' : ''}>Yalnızca Türk Filmleri</option>
+          <option value="hollywood" ${ff.region === 'hollywood' ? 'selected' : ''}>Yalnızca Hollywood</option>
+          <option value="world" ${ff.region === 'world' ? 'selected' : ''}>Yalnızca Dünya Sineması</option>
+        </select>
+        <select onchange="cfg.filmFilter.popLevel=this.value;draw()">
+          <option value="all" ${ff.popLevel === 'all' ? 'selected' : ''}>Tüm Popülerlik</option>
+          <option value="high" ${ff.popLevel === 'high' ? 'selected' : ''}>Popüler Filmler</option>
+          <option value="medium" ${ff.popLevel === 'medium' ? 'selected' : ''}>Seçki Filmler</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="number" placeholder="Min Yıl" value="${esc(ff.minYear)}" onchange="cfg.filmFilter.minYear=this.value;draw()">
+        <input type="number" placeholder="Max Yıl" value="${esc(ff.maxYear)}" onchange="cfg.filmFilter.maxYear=this.value;draw()">
+      </div>
+      <div class="chips">
+        <button type="button" class="chip ${ff.randomMix ? 'on' : ''}" onclick="cfg.filmFilter.randomMix=!cfg.filmFilter.randomMix;draw()">🎲 Rastgele Karışık</button>
+      </div>
+      ${catalog.tmdb === false ? '<div class="mu">⚠️ TMDB_API_KEY tanımlı değil: Kareden Filmi Bil kare bulamaz. Render → Environment bölümüne anahtar ekleyin.</div>' : ''}
+      <div class="mu">Katalogda ${catalog.filmCount || 0} film kayıtlı · Kategori ve seri seçimleri birlikte "ya da" ile çalışır; filtre hiç film bırakmazsa tüm katalog kullanılır.</div>
+    </div>`;
+  }
+
+  out += `<div class="card">
+    <button type="button" class="sm x" onclick="cfg.showAdmin=!cfg.showAdmin;draw()">${cfg.showAdmin ? 'Katalog Ekleme Panelini Gizle' : '➕ Yeni Sanatçı / Seri / İçerik Ekle'}</button>
+    ${cfg.showAdmin ? `
+      <h3>Yeni Sanatçı Ekle</h3>
+      <div class="row">
+        <input id="admArtName" placeholder="Sanatçı adı">
+        <select id="admArtReg"><option value="tr">Türk</option><option value="en">Yabancı</option></select>
+      </div>
+      <button type="button" class="sm b" onclick="addCatalogItem('artist')">Sanatçıyı Kaydet</button>
+
+      <h3>Yeni Film Serisi Ekle</h3>
+      <input id="admSerName" placeholder="Film serisi adı">
+      <button type="button" class="sm b" onclick="addCatalogItem('series')">Seriyi Kaydet</button>
+
+      <h3>Yeni Şarkı Kaydı Ekle</h3>
+      <div class="row"><input id="admSongTitle" placeholder="Şarkı adı"><input id="admSongArtist" placeholder="Sanatçı"></div>
+      <div class="row"><input id="admSongGenre" placeholder="Tür (örn. Türkçe Pop)"><input id="admSongYear" type="number" placeholder="Yıl" value="2023"></div>
+      <button type="button" class="sm g" onclick="addCatalogItem('song')">Şarkı Kaydı Ekle</button>
+
+      <h3>Yeni Film Sahnesi Ekle</h3>
+      <div class="row"><input id="admFilmTitle" placeholder="Film adı"><input id="admFilmCat" placeholder="Kategori (örn. Bilim Kurgu)"></div>
+      <div class="row"><input id="admFilmSer" placeholder="Seri (opsiyonel)"><input id="admFilmYear" type="number" placeholder="Yıl" value="2023"></div>
+      <input id="admFilmImgs" placeholder="Sahne görseli https URL'leri (boşlukla ayır, en az 3; opsiyonel)">
+      <button type="button" class="sm g" onclick="addCatalogItem('film')">Film Sahnesi Ekle</button>
+    ` : ''}
+  </div>`;
+
+  return out;
+}
+
+
+const DAILY_WORDS=['KALEM','BULUT','DENİZ','ÇİÇEK','KÖPEK','KİTAP','ŞEHİR','KAHVE','ORMAN','GÜNEŞ','DÜNYA','NEHİR','KADIN','ÇOCUK','YOLCU','BALIK','KUMRU','SABAH','AKŞAM','GÖLGE','DOSTU','SEVGİ','UMUTU','KUTUP','YAZAR','KAVUN','KİLİT','SAÇAK','KÖPRÜ','ÇANTA','BİLET','MUTLU','BARIŞ','GÜVEN','KURAL','KEMAN','TARLA','ÇORAP','DOLAP','SİMİT','FİDAN','YEMEK','KİRAZ','KARAR','KAZAK','TURŞU','KÖMÜR','YÜREK','SOKAK','KADRO','DÜĞME','SİNİR','ŞEKER'];
+let dailyState=null;
+function dailySeed(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
+function dailyTarget(){const key=dailySeed();let h=2166136261;for(const c of key){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return DAILY_WORDS[(h>>>0)%DAILY_WORDS.length];}
+function openDailyWordle(){dailyState={date:dailySeed(),target:dailyTarget(),guesses:[],done:false};try{const old=JSON.parse(localStorage.getItem('dailyWordle')||'null');if(old&&old.date===dailyState.date)dailyState=old;}catch(e){}draw();}
+function submitDailyWord(){if(!dailyState||dailyState.done)return;const el=$('dailyGuess');const w=(el&&el.value||'').trim().toLocaleUpperCase('tr-TR');if([...w].length!==[...dailyState.target].length){toast='5 harfli bir kelime gir.';draw();return;}dailyState.guesses.push(w);if(w===dailyState.target||dailyState.guesses.length>=6)dailyState.done=true;try{localStorage.setItem('dailyWordle',JSON.stringify(dailyState));}catch(e){}draw();}
+function dailyWordleHTML(){if(!dailyState)return '';const rows=dailyState.guesses.map(g=>`<div class="chips">${[...g].map((c,i)=>`<span class="chip on">${c} ${c===dailyState.target[i]?'🟩':dailyState.target.includes(c)?'🟨':'⬛'}</span>`).join('')}</div>`).join('');return `<div class="card"><h2>🟩 Günün Wordle’ı · ${dailyState.date}</h2>${rows}${dailyState.done?`<p>${dailyState.guesses[dailyState.guesses.length-1]===dailyState.target?'🎉 Bildin!':'Bugünkü kelime: '+dailyState.target}</p>`:`<input id="dailyGuess" maxlength="5" placeholder="5 harfli kelime"><button class="o" onclick="submitDailyWord()">Tahmin et</button><p class="mu">${dailyState.guesses.length}/6 deneme</p>`}<button class="x" onclick="dailyState=null;draw()">Kapat</button></div>`;}
+function mkDailyFilmRoom(){const n=getName();if(n)sock.emit('create',n,selectedAvatar,r=>{save(r);sock.emit('lobby:config',{game:'film',mixMode:false,mixGames:[]});sock.emit('start',{...cfg,game:'film',mixMode:false,daily:true,dailyKey:dailySeed(),rounds:1});});}
+
+function home() {
+  return `${dailyState ? dailyWordleHTML() : ''}<h1>Arkadaşlarını Topla, Oyunu Başlat!</h1>
+  <p class="mu">${GAMES.length} farklı oyun ve Karma Mod ile tek odada eğlenceye başla.</p>
+  <div class="card">
+    <input id="nm" maxlength="12" placeholder="Kullanıcı adın" value="${esc((() => { try { return localStorage.getItem('nm') || ''; } catch (e) { return ''; } })())}">
+    <div class="mu">Avatarını seç</div><div class="chips avatar-picker">${AVATARS.map(a=>`<button type="button" class="chip ${selectedAvatar===a?'on':''}" style="font-size:24px;padding:8px 10px" onclick="chooseAvatar('${a}')">${a}</button>`).join('')}</div>
+    <button class="o" onclick="mk()">ODA OLUŞTUR</button>
+  </div>
+  <div class="card">
+    <input id="cd" maxlength="5" placeholder="ODA KODU" value="${esc(urlCode)}" style="text-transform:uppercase;text-align:center;letter-spacing:6px">
+    <button onclick="jn()">ODAYA KATIL</button>
+  </div>
+  <div class="card"><h2>📅 Günlük meydan okuma</h2><p class="mu">Her gün yenilenen tek kişilik Wordle. Aynı gün herkes aynı kelimeyi çözer.</p><button class="o" onclick="openDailyWordle()">Günün Wordle’ını oyna</button><button class="x" onclick="cfg.game='film';mkDailyFilmRoom()">Günün Kareden Filmi’ni tek başına oyna</button></div>
+  <h2>Oyun modları (${GAMES.length} Oyun)</h2>
+  ${gameCardsHTML(false)}`;
+}
+
+function setup() {
+  const sel = (k, o) => `<select onchange="setCfg('${k}',this)">${o.map(([v, t]) => `<option value="${v}" ${cfg[k] == v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  return `
+  <div class="card" style="border-color:var(--o)">
+    <h2>🔀 Karma Mod (2+ Oyun · oyun ve tur sayısı serbest)</h2>
+    <p class="mu">En az 2 oyun seç; seçtiğin her oyun için tur sayısını ayrı belirleyebilirsin. Her turdaki oyun tamamen rastgele sırayla gelir; aynı oyun arka arkaya da gelebilir. Codenames, Vampir Köylü ve Imposter bu modda kullanılamaz.</p>
+    <div class="row">
+      <button type="button" class="${!cfg.mixMode ? 'o' : 'x'}" onclick="cfg.mixMode=false;syncLobbyConfig();draw()">Tek Oyun Modu</button>
+      <button type="button" class="${cfg.mixMode ? 'o' : 'x'}" onclick="cfg.mixMode=true;syncLobbyConfig();draw()">Karma Mod (${cfg.mixGames.length} Oyun)</button>
+    </div>
+    ${cfg.mixMode ? `
+      <div class="mu">Seçili oyunlar (${cfg.mixGames.length}): ${cfg.mixGames.length < 2 ? 'Başlamak için en az 2 oyun seç.' : 'Oyunların tur sırası oturum başlayınca karıştırılır.'}</div>
+      <div class="mu">Toplam karma turu: ${cfg.mixGames.reduce((sum,gid)=>sum+Number((cfg.mixGameRounds||{})[gid]||cfg.mixRoundsPerGame||2),0)}</div>
+      ${cfg.mixGames.map((gid) => `<div class="pl">
+        <span>${GE[gid] || '🎮'}</span>
+        <b>${esc(GN[gid] || gid)}</b>
+        <button type="button" class="sm" style="width:auto;background:#7f1d1d" onclick="event.stopPropagation();toggleMixGame('${gid}')">Çıkar ✕</button>
+        <label class="mu" style="min-width:105px">Tur sayısı
+          <select onchange="cfg.mixGameRounds=cfg.mixGameRounds||{};cfg.mixGameRounds['${gid}']=Number(this.value)">
+            ${Array.from({length:100},(_,n)=>n+1).map(n=>`<option value="${n}" ${(Number((cfg.mixGameRounds||{})[gid]||cfg.mixRoundsPerGame||2)===n)?'selected':''}>${n} tur</option>`).join('')}
+          </select>
+        </label>
+      </div>`).join('')}
+    ` : ''}
+  </div>
+
+  <div class="card preset-card"><h2>🎁 Hazır oyun paketleri</h2><p class="mu">Bir pakete dokun; oyun seçimi ve tur ayarları otomatik yüklenir. Paketleri istediğin gibi değiştirebilirsin.</p><div class="chips">${Object.keys(PRESET_PACKS).map(name=>`<button class="chip" onclick="applyPreset('${name}')">${name}</button>`).join('')}</div></div>
+  <h2>${cfg.mixMode ? 'Karma Mod için oyun seç (istediğin kadar)' : 'Oyun seç (' + GAMES.length + ' Mod)'}</h2>
+  ${gameCardsHTML(true)}
+
+  <div class="card">
+    <h2>Ortak Oyun ve Zorluk Ayarları</h2>
+    ${sel('difficulty', [['easy', '🟢 Zorluk: Kolay'], ['medium', '🟡 Zorluk: Orta'], ['hard', '🔴 Zorluk: Zor']])}
+    ${!cfg.mixMode && !MIX_FORBIDDEN.has(cfg.game) ? sel('mode', [['solo', 'Bireysel oyna'], ['team', 'Takımlı oyna']]) : ''}
+    ${!cfg.mixMode && cfg.mode === 'team' && cfg.game !== 'codenames' && !MIX_FORBIDDEN.has(cfg.game) ? sel('teams', [[2, '2 takım'], [3, '3 takım'], [4, '4 takım']]) : ''}
+    ${!cfg.mixMode && cfg.game === 'guessarena' ? sel('arenaRounds', [[1, 'Her mini oyun: 1 tur'], [2, 'Her mini oyun: 2 tur'], [3, 'Her mini oyun: 3 tur']]) : ''}
+    ${cfg.game === 'imposter' ? sel('imposterCount', [[1, 'Imposter sayısı: 1'], [2, 'Imposter sayısı: 2']]) : ''}
+    ${!cfg.mixMode && cfg.game === 'wordle' ? sel('wordLength', [[4,'Kelime uzunluğu: 4 harf'],[5,'Kelime uzunluğu: 5 harf'],[6,'Kelime uzunluğu: 6 harf'],[7,'Kelime uzunluğu: 7 harf']]) : ''}
+    ${!cfg.mixMode && cfg.game === 'kelimelik' ? sel('kelimeCategory', [['Tümü','Kategori: Karışık'],['İsim','İsim'],['Şehir','Şehir'],['Ülke','Ülke'],['Film','Film'],['Sanatçı','Sanatçı'],['Nesne','Nesne']]) : ''}
+    ${!cfg.mixMode && cfg.game === 'bigger' ? sel('biggerCategory', [['','Tüm kategoriler'],['Coğrafya','Coğrafya'],['Hayvanlar','Hayvanlar'],['Bilim','Bilim'],['Tarih','Tarih'],['Spor','Spor'],['Film','Film'],['Müzik','Müzik'],['Genel kültür','Genel kültür']]) : ''}
+    ${sel('rounds', [[5, '5 tur'], [10, '10 tur'], [15, '15 tur'], [20, '20 tur'], [25, '25 tur'], [30, '30 tur'], [40, '40 tur'], [50, '50 tur'], [0, 'Sınırsız (elle bitir)']])}
+    ${sel('time', [[10, 'Tur süresi: 10 sn'], [15, 'Tur süresi: 15 sn'], [20, 'Tur süresi: 20 sn'], [30, 'Tur süresi: 30 sn']])}
+  </div>
+
+  ${catChipsHTML()}${mediaFiltersHTML()}
+
+  ${cfg.mixMode ? `<button class="o" onclick="sock.emit('start',cfg)">KARMA MODU BAŞLAT</button>` : `<p class="mu">İstediğin oyunun kartındaki <b>Başlat</b> düğmesine dokun.</p>`}`;
+}
+
+function lobby(s) {
+  const host = s.host === s.me;
+  const mine = s.players.find(p => p.id === s.me) || { ready: false };
+  const lc = s.lobbyConfig || { game: 'tf', mixMode: false, mixGames: [] };
+  const selected = lc.mixMode ? (lc.mixGames || []) : [lc.game || 'tf'];
+  const modeOverview = !host ? `<div class="card"><h2>🎮 Oyun modları</h2><p class="mu">Odada bulunan herkes tüm oyunları ve oda sahibinin seçtiği modları görebilir.</p><h3>Oda sahibinin seçimi</h3><div class="chips">${selected.map(id => `<span class="chip on">${GE[id] || '🎮'} ${esc(GN[id] || id)}</span>`).join('') || '<span class="mu">Henüz seçim yapılmadı.</span>'}</div><h3>Tüm oyun modları (${GAMES.length})</h3>${GAMES.map(([id,em,title,desc]) => `<div class="pl"><span>${em}</span><b>${esc(title)}</b><span class="mu">${selected.includes(id) ? '✓ Seçildi' : 'Mevcut'}</span></div>`).join('')}</div>` : '';
+  return `<div class="card">
+    <div class="mu">Oda kodu</div>
+    <div class="big">${s.code}</div>
+    <button class="x" onclick="copyLink(this)">Bağlantıyı kopyala</button>
+  </div>
+  <div class="card">
+    <h2>Oyuncular (${s.players.length}/10)</h2>
+    ${s.players.map(p => `<div class="pl">
+      <span class="av">${p.av}</span>
+      <b>${esc(p.name)}${p.id === s.host ? ' 👑' : ''}</b>
+      <span>${!p.on ? '📴' : p.ready || p.id === s.host ? '✅' : '⏳'}</span>
+      ${host && p.id !== s.me ? `<button class="x kick" onclick="sock.emit('kick','${p.id}')">✕</button>` : ''}
+    </div>`).join('')}
+  </div>
+  ${host ? setup() : `${modeOverview}<button class="${mine.ready ? 'x' : 'g'}" onclick="sock.emit('ready')">${mine.ready ? 'Hazır değilim' : 'Hazırım'}</button><p class="mu">Oda sahibinin oyunu başlatması bekleniyor.</p>`}
+  <button class="x" onclick="leaveRoom()">Odadan ayrıl</button>`;
+}
+
+function board(s) {
+  const rows = s.mode === 'team' && s.teams && s.teams.length
+    ? s.teams.map((t, i) => ({ n: t.name, av: s.players.filter(p => p.team === i).map(p => p.av).join(''), c: t.color, sc: t.score }))
+    : s.players.map(p => ({ n: p.name, av: p.av, sc: p.score }));
+  return `<div class="card">
+    <h2>Genel puan durumu</h2>
+    ${rows.sort((a, b) => b.sc - a.sc).map(x => `<div class="pl">
+      <span class="av">${x.av}</span>
+      <b style="color:${x.c || 'inherit'}">${esc(x.n)}</b>
+      <b style="flex:none">${x.sc}</b>
+    </div>`).join('')}
+  </div>`;
+}
+
+function mixBanner(s) {
+  if (!s.mix || !s.mix.active) return '';
+  return `<div class="card" style="background:#231b46;border-color:var(--o)">
+    <div class="mu">🔀 KARMA MOD · Tur ${s.mix.completedRounds}/${s.mix.totalRounds}</div>
+    <div>Şu an: <b>${GE[s.mix.currentGame] || ''} ${esc(GN[s.mix.currentGame] || s.mix.currentGame)}</b> · Sıradaki: <b>${GE[s.mix.nextGame] || ''} ${esc(GN[s.mix.nextGame] || s.mix.nextGame)}</b></div>
+  </div>`;
+}
+
+function playCodenames(s) {
+  const cn = s.cn;
+  if (!cn) return '';
+  const mine = s.players.find(p => p.id === s.me);
+  const canGiveClue = cn.isSpymaster && mine && mine.team === cn.turnTeam && !cn.clue;
+  const canPick = !cn.isSpymaster && mine && mine.team === cn.turnTeam && cn.clue && cn.guessesLeft > 0;
+
+  return `${mixBanner(s)}
+  <div class="card pop">
+    <div class="row">
+      <div>🔴 Kırmızı Kalan: <b>${cn.redLeft}</b></div>
+      <div>🔵 Mavi Kalan: <b>${cn.blueLeft}</b></div>
+    </div>
+    <div style="margin-top:6px">Sıra: <b style="color:${cn.turnTeam === 0 ? '#f87171' : '#60a5fa'}">${cn.turnTeam === 0 ? 'Kırmızı Takım' : 'Mavi Takım'}</b> ${cn.isSpymaster ? '· 🕵️ Takım Liderisin (Gizli Harita Aktif)' : ''}</div>
+    ${cn.clue ? `<div class="card" style="background:#120d28">İpucu: <b>"${esc(cn.clue.word)}"</b> · Sayı: <b>${cn.clue.count}</b> (Kalan hak: ${cn.guessesLeft})</div>` : ''}
+    ${canGiveClue ? `
+      <div class="row">
+        <input id="cnWord" maxlength="24" placeholder="İpucu kelimesi">
+        <input id="cnCount" type="number" min="1" max="9" value="2" style="max-width:90px">
+      </div>
+      <button type="button" class="o" onclick="sock.emit('cn:clue',{word:$('cnWord').value,count:$('cnCount').value})">İPUCU VER</button>
+    ` : ''}
+    <div class="cn-grid">
+      ${cn.cards.map(c => {
+        const cls = ['cn-card'];
+        if (c.revealed) cls.push('rev');
+        if (c.type === 'red') cls.push('t-red');
+        else if (c.type === 'blue') cls.push('t-blue');
+        else if (c.type === 'neutral') cls.push('t-neutral');
+        else if (c.type === 'assassin') cls.push('t-assassin');
+        return `<button type="button" class="${cls.join(' ')}" ${!c.revealed && canPick ? `onclick="sock.emit('cn:pick',${c.idx})"` : 'disabled'}>${esc(c.word)}</button>`;
+      }).join('')}
+    </div>
+    ${mine && mine.team === cn.turnTeam ? `<button type="button" class="sm x" onclick="sock.emit('cn:end_turn')">Turu Devret</button>` : ''}
+    ${s.host === s.me ? `<button type="button" class="sm b" onclick="sock.emit('cn:swap_spy')">Takım Liderlerini Değiştir</button>` : ''}
+    <div class="mu" style="margin-top:8px">${(cn.log || []).map(l => `<div>• ${esc(l)}</div>`).join('')}</div>
+  </div>`;
+}
+
+function playWerewolf(s) {
+  const ww = s.ww;
+  if (!ww) return '';
+  const roleNames = {
+    werewolf: '🐺 Vampir (Gece bir oyuncuyu seç)',
+    doctor: '🩺 Doktor (Gece bir oyuncuyu koru)',
+    detective: '🔍 Dedektif (Gece bir oyuncunun rolünü araştır)',
+    villager: '🏡 Köylü (Gündüz tartış ve oyla)'
+  };
+  const aliveOthers = s.players.filter(p => p.alive && p.id !== s.me);
+
+  return `${mixBanner(s)}
+  <div class="card pop">
+    <div class="mu">Zorluk: ${esc(DIFF_TR[s.cfg.difficulty] || 'Orta')}</div>
+    <h2>${esc((s.q || {}).t)}</h2>
+    <div class="card" style="background:#120d28">Gizli Rolün: <b>${esc(roleNames[ww.myRole] || ww.myRole)}</b> · Durum: <b>${ww.alive ? 'Hayatta' : 'Oyun Dışı'}</b></div>
+    ${ww.detectiveResult ? `<div class="card toast">🔍 Araştırma Sonucu: <b>${esc(ww.detectiveResult)}</b></div>` : ''}
+    ${ww.lastNightSummary ? `<p class="mu">🌙 Son Gece: ${esc(ww.lastNightSummary)}</p>` : ''}
+    ${ww.lastVoteSummary ? `<p class="mu">🗳️ Son Oylama: ${esc(ww.lastVoteSummary)}</p>` : ''}
+
+    ${ww.subPhase === 'night' && ww.alive && ['werewolf', 'doctor', 'detective'].includes(ww.myRole) ? `
+      <h3>Gece Seçimini Yap</h3>
+      ${aliveOthers.map(p => `<button type="button" class="sm b" onclick="sock.emit('ww:night_action','${p.id}')">${p.av} ${esc(p.name)}</button>`).join('')}
+    ` : ''}
+
+    ${ww.subPhase === 'day_vote' && ww.alive ? `
+      <h3>Gündüz Oylaması (${ww.votedCount} oy verildi)</h3>
+      ${aliveOthers.map(p => `<button type="button" class="sm ${ww.myVote === p.id ? 'o' : 'x'}" onclick="sock.emit('ww:vote','${p.id}')">${p.av} ${esc(p.name)} ${ww.myVote === p.id ? '✓' : ''}</button>`).join('')}
+    ` : ''}
+
+    <div class="mu" style="margin-top:10px"><b>Oyun Geçmişi:</b>${(ww.history || []).map(h => `<div>• ${esc(h)}</div>`).join('')}</div>
+  </div>`;
+}
+
+function playImposter(s) {
+  const imp = s.imp;
+  if (!imp) return '';
+  const alreadyClued = (imp.clues || []).some(c => c.pid === s.me);
+
+  return `${mixBanner(s)}
+  <div class="card pop">
+    <div class="mu">Kategori: <b>${esc(imp.category)}</b> · Zorluk: ${esc(DIFF_TR[s.cfg.difficulty] || 'Orta')}</div>
+    <div class="card" style="background:#120d28">
+      <div class="mu">Senin Gizli Kelimen</div>
+      <div class="big" style="font-size:34px">${esc(imp.myWord)}</div>
+    </div>
+    ${imp.subPhase === 'clues' ? `
+      ${!alreadyClued ? `
+        <input id="impClueInp" maxlength="60" placeholder="Kelimenle ilgili kısa ipucu yaz...">
+        <button type="button" class="o" onclick="sock.emit('imp:clue',$('impClueInp').value)">İPUCU GÖNDER</button>
+      ` : `<div class="mu">✅ İpucunu gönderdin.</div>`}
+    ` : ''}
+    <div class="card" style="background:#120d28">
+      <b>Verilen İpuçları (${(imp.clues || []).length})</b>
+      ${(imp.clues || []).map(c => `<div class="pl"><span class="av">${c.av}</span><b>${esc(c.name)}</b><span>${esc(c.text)}</span></div>`).join('') || '<div class="mu">Henüz ipucu yok.</div>'}
+    </div>
+    ${imp.subPhase === 'vote' ? `
+      <h3>Imposter Kim? Oy Ver (${imp.votedCount}/${s.players.length})</h3>
+      ${s.players.filter(p => p.id !== s.me).map(p => `<button type="button" class="sm ${imp.myVote === p.id ? 'o' : 'b'}" onclick="sock.emit('imp:vote','${p.id}')">${p.av} ${esc(p.name)} ${imp.myVote === p.id ? '✓' : ''}</button>`).join('')}
+    ` : ''}
+    ${imp.subPhase === 'guess_common' && imp.isImposter ? `
+      <div class="card" style="border-color:var(--o)">
+        <h3>Yakalandın! Son Şans: Ortak Kelimeyi Bil</h3>
+        <input id="impGuessInp" placeholder="Ortak kelime tahmini...">
+        <button type="button" class="o" onclick="sock.emit('imp:guess',$('impGuessInp').value)">SON TAHMİNİ GÖNDER</button>
+      </div>
+    ` : ''}
+  </div>`;
+}
+
+function specialHeader(s, title) {
+  return `${mixBanner(s)}<div class="mu">Tur ${s.round}/${s.cfg.rounds || '∞'} · ${esc(title)} · ${DIFF_TR[s.cfg.difficulty] || 'Orta'}</div><div class="bar" id="bar"></div><p class="mu" id="t"></p>`;
+}
+function playWordle(s) {
+  const w=s.wordle||{length:s.q.length,guesses:[],maxAttempts:6}; const rev=s.phase==='reveal';
+  const rows=(w.guesses||[]).map(g=>`<div class="wordle-row" style="--letters:${w.length}">${[...g.word].map((ch,i)=>`<div class="wordle-cell ${g.marks[i]}">${esc(ch)}</div>`).join('')}</div>`).join('');
+  const blanks=Array.from({length:Math.max(0,w.maxAttempts-(w.guesses||[]).length)},()=>`<div class="wordle-row" style="--letters:${w.length}">${Array.from({length:w.length},()=>'<div class="wordle-cell"></div>').join('')}</div>`).join('');
+  return `${specialHeader(s,'Wordle')}<div class="card pop"><h2>${esc(s.q.t)}</h2><p class="mu">${w.length} harf · ${w.guesses.length}/${w.maxAttempts} deneme · ${w.solvedCount}/${w.playerCount} kişi çözdü</p><div class="wordle-grid">${rows}${blanks}</div>${rev?`<div class="card"><b>Gizli kelime: ${esc(s.rev&&s.rev.v||'')}</b></div><div class="card">${(s.rev&&s.rev.rows||[]).map(x=>`<div class="pl"><b>${esc(x.n)}</b><span>${esc(x.v)}</span><b>+${x.pts}</b></div>`).join('')}</div>`:w.solved?'<div class="card">🎉 Kelimeyi buldun! Diğer oyuncuların denemeleri sürüyor.</div>':w.guesses.length>=w.maxAttempts?'<div class="card">Deneme hakkın bitti. Diğer oyuncuları bekle.</div>':`<input id="wordleInp" maxlength="${w.length}" autocomplete="off" placeholder="${w.length} harfli tahminin" style="text-transform:uppercase"><button class="o" onclick="sock.emit('wordle:guess',$('wordleInp').value)">TAHMİN ET</button>`}<div class="mu">🟩 Doğru harf ve doğru yer · 🟨 Kelimede var, yeri farklı · ⬛ Kelimede yok</div></div>${board(s)}${s.host===s.me?'<button class="x" onclick="sock.emit(\'stop\')">Oyunu bitir</button>':''}`;
+}
+function playKelimelik(s) {
+  const k=s.kelimelik||{}; const rev=s.phase==='reveal'; const letters=(k.revealed||[]).map(ch=>`<span class="wordle-cell" style="width:36px;height:44px">${esc(ch)}</span>`).join('');
+  return `${specialHeader(s,'Kelimelik')}<div class="card pop"><h2>${esc(s.q.t)}</h2><div class="row" style="justify-content:center;gap:4px;flex-wrap:wrap">${letters}</div><p class="mu">${k.solved}/${k.playerCount} kişi buldu · Harfler aşamalı açılıyor</p>${rev?`<div class="card"><b>Aranan kelime: ${esc(s.rev&&s.rev.v||'')}</b></div><div class="card">${(s.rev&&s.rev.rows||[]).map(x=>`<div class="pl"><b>${esc(x.n)}</b><span>${esc(x.v)}</span><b>+${x.pts}</b></div>`).join('')}</div>`:k.solvedMe?'<div class="card">✅ Doğru bildin! Diğer oyuncuları bekle.</div>':`<input id="ans" maxlength="40" placeholder="Kelime tahminin"><button class="o" onclick="sendAns()">TAHMİN ET</button>`}</div>${board(s)}${s.host===s.me?'<button class="x" onclick="sock.emit(\'stop\')">Oyunu bitir</button>':''}`;
+}
+function playBagdastirici(s) {
+  const bag=s.bag||{}; const rev=s.phase==='reveal';
+  let body=`<div class="card pop"><h2>${esc(s.q.t)}</h2><div class="row">${(s.q.words||[]).map(w=>`<div class="card" style="flex:1;text-align:center;font-weight:900">${esc(w)}</div>`).join('')}</div>`;
+  if(!rev) body+=bag.submitted?'<div class="card">Cevabın kaydedildi. Tur bitince açıklanacak.</div>':'<input id="ans" maxlength="100" placeholder="Ortak bağlantıyı yaz"><button class="o" onclick="sendAns()">CEVABI GÖNDER</button>';
+  else body+=`<div class="card"><b>Kabul edilen bağlantılar:</b> ${esc(s.rev&&s.rev.v||'')}</div><p class="mu">Oda sahibi, hazır cevaplarda olmayan makul bağlantıları da kabul edebilir.</p>${(bag.submissions||[]).map(x=>`<div class="pl"><span>${x.av}</span><b>${esc(x.name)}</b><span>${esc(x.text)}</span><b> ${x.accepted?'✓ Kabul':'Bekliyor'}</b>${bag.host&&!x.accepted?`<button class="sm g" onclick="sock.emit('bag:judge','${x.pid}')">Kabul et +100</button>`:''}</div>`).join('')}`;
+  body+='</div>'; return `${specialHeader(s,'Bağdaştırıcı')}${body}${board(s)}${s.host===s.me?'<button class="x" onclick="sock.emit(\'stop\')">Oyunu bitir</button>':''}`;
+}
+function playPalavra(s) {
+  const p=s.palavra||{}; const rev=s.phase==='reveal';
+  let body=`<div class="card pop"><h2>${esc(s.q.t)}</h2><div class="mu">Kategori: ${esc(s.q.c||'Genel kültür')}</div>`;
+  if(rev) body+=`<h3>Gerçek cevap: ${esc(s.rev&&s.rev.v||'')}</h3>${(p.results||[]).map(x=>`<div class="pl"><b>${esc(x.text)}</b><span>${x.real?'✅ Gerçek cevap':x.owner?'✍️ '+esc(x.owner):''}</span></div>`).join('')}`;
+  else if(p.phase==='bluff') body+=p.submitted?'<div class="card">Yanlış cevabın gizlice kaydedildi. Diğer oyuncular bekleniyor.</div>':'<p>Gerçek cevabı bilmiyorsan bile inandırıcı bir cevap yaz.</p><input id="palavraInp" maxlength="100" placeholder="İnandırıcı yanlış cevabın"><button class="o" onclick="sock.emit(\'palavra:bluff\',document.getElementById(\'palavraInp\').value)">BLÖFÜ GÖNDER</button>';
+  else body+=p.voted?'<div class="card">Oyunuzu kaydettik. Sonuçlar bekleniyor.</div>':`<p>Gerçek cevabı seç. Cevapların kime ait olduğu gizli.</p>${p.options.map((x,i)=>`<button class="x" onclick="sock.emit('palavra:vote',${i})">${esc(x)}</button>`).join('')}`;
+  body+='</div>'; return `${specialHeader(s,'Palavra')}${body}${board(s)}${s.host===s.me?'<button class="x" onclick="sock.emit(\'stop\')">Oyunu bitir</button>':''}`;
+}
+
+const GAME_HELP = {
+  guessarena: 'Dört mini oyunu sırayla tamamla. Her bölümde hedefe en yakın tahmin puan kazanır; sonuçlarda gerçek değer ve hata payı açıklanır.',
+  tf: 'İfadeyi oku ve doğru mu yanlış mı olduğunu süre bitmeden seç. Doğru cevap puan kazandırır.', closest: 'Sorudaki gerçek sayısal değere en yakın tahmini yaz. Fark azaldıkça puanın artar.', priceguess: 'Ünlünün takipçi sayısını, tahmini servetini veya ürünün Türkiye satış fiyatını tahmin et. Sayısal cevabını gir; gerçek değere en yakın oyuncu kazanır. Değerler oyun için yaklaşık referanslardır.',
+  quiz: 'Soruyu oku ve doğru seçeneği işaretle. Doğru cevap ve hızlı yanıt puan kazandırır.', liar: 'Verilen ifadeler arasındaki yanlış bilgiyi bul ve işaretle.', wyr: 'İki seçenekten birini seç; grubun çoğunluğuna katılmaya çalış.', ml: 'Soruda anlatılan duruma en uygun arkadaşını seç.', emoji: 'Emojilerin anlattığı yapımı veya şarkıyı tahmin edip adını yaz.',
+  song: 'Dinletiyi dinle ve doğru şarkıyı seç. Hızlı ve doğru cevap daha çok puan getirir.', film: 'Gösterilen film karelerini incele ve filmin adını yaz; kareler açıldıkça ipucu artar.', pixel: 'Piksel görselini incele ve gizli kişiyi/yapımı tahmin et.', nadir: 'Çoktan seçmeli soruda en az kişinin seçeceği cevabı bul; nadir seçenek daha fazla puan getirir.',
+  codenames: 'Takım liderinin verdiği tek kelimelik ipucu ve sayıya göre takım kelimelerini bul; siyah karttan kaçın.', werewolf: 'Gizli rolünün gece yeteneğini kullan, gündüz tartış ve oylamayla vampiri bul.', imposter: 'Gizli kelimene uygun ipucu ver; farklı kelimeyi alan oyuncuyu oylamayla ortaya çıkar.',
+  logo: 'Gösterilen logonun hangi markaya ait olduğunu seçeneklerden bul.', celebrity: 'Fotoğraftaki ünlüyü seçeneklerden tanı.', celebritytr: 'Fotoğraftaki Türk ünlüyü seçeneklerden tanı.', celebrityworld: 'Fotoğraftaki yabancı ünlüyü seçeneklerden tanı.', celebmerge: 'Birleştirilmiş portredeki iki ünlüyü seçeneklerden bul.', footballer: 'Fotoğraftaki futbolcuyu seçeneklerden tanı.', clublogo: 'Gösterilen futbol kulübü armasını seçeneklerden bul.', flag: 'Bayrağın hangi ülkeye ait olduğunu seç.', universe: 'Film ve dizi evrenleriyle ilgili soruyu doğru yanıtla.', yks: 'TYT/AYT sorusunu dikkatle oku ve doğru seçeneği işaretle.',
+  wordle: 'Gizli kelimeyi en fazla altı denemede bul. Renkler harflerin doğru konumunu ve kelimede olup olmadığını gösterir.', kelimelik: 'Açılan harflerden gizli kelimeyi bul ve ilk sen gönder.', bagdastirici: 'Verilen kelimelerin ortak bağlantısını yaz; oda sahibi cevapları değerlendirebilir.', palavra: 'İnandırıcı bir blöf yaz, sonra karışan cevaplar arasından gerçeği bul.', survey: 'Anket sorusuna cevap ver; popüler seçenek daha çok puan getirir.', nadir: 'Yüz Kişiye Sorduk oyununun tersi: En az kişinin seçtiği şıkkı bul, daha yüksek puan kazan.', bigger: 'İki nesneyi aynı zeminde yan yana kıyasla. Kaydırıcıyla hedef nesnenin boyutunu ayarla; gerçek metre bilgisi tur bitene kadar gizli.'
+};
+function instructionBand(s) {
+  const title = GN[s.game] || s.game;
+  const text = GAME_HELP[s.game] || 'Ekrandaki görevi tamamla ve süren bitmeden cevabını gönder.';
+  return `<div class="game-instruction"><b>${GE[s.game] || '🎮'} ${esc(title)}</b><span>${esc(text)}</span></div>`;
+}
+function arenaUI(s, q, rev) {
+  const a = q.arena || {}, stage = Number(a.stage || 0), kind = a.kind;
+  const target = a.target;
+  let visual = '';
+  if (kind === 'balls') {
+    visual = `<div class="arena-balls" aria-label="Dağınık top görseli">${(a.balls || []).map(b => `<i style="left:${b.x}%;top:${b.y}%"></i>`).join('')}</div>`;
+  } else if (kind === 'trajectory') {
+    const f = a.flight || {}; const tx = 20 + Number(target)*2.8; const controlX = (34 + tx) / 2; const controlY = Math.max(8, 126 - (48 + Number(a.launchAngle || 40) * .92));
+    visual = `<div class="arena-trajectory"><svg viewBox="0 0 320 170" role="img" aria-label="Topun eğri atış yörüngesi"><path d="M20 140 H300" stroke="currentColor" opacity=".35" stroke-width="2"/><circle cx="34" cy="126" r="9" fill="#f59e0b"/><path d="${rev ? `M34 126 Q${controlX} ${controlY} ${tx} 134` : esc(f.d || 'M34 126 Q92 18 150 55')}" fill="none" stroke="${rev ? '#22c55e' : '#60a5fa'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${rev ? 'none' : '7 5'}"/><circle cx="${rev ? tx : Number(f.x || 150)}" cy="${rev ? 134 : Number(f.y || 55)}" r="${rev ? 6 : 8}" fill="${rev ? '#22c55e' : '#93c5fd'}"/><text x="20" y="160" fill="currentColor" font-size="10">0</text><text x="286" y="160" fill="currentColor" font-size="10">100</text>${rev ? `<path d="M${tx} 28 V145" stroke="#22c55e" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${tx}" cy="140" r="6" fill="#22c55e"/>` : ''}</svg></div>`;
+  } else if (kind === 'angle') {
+    const angle = rev ? Number(target) : 90;
+    visual = `<div class="arena-angle"><svg viewBox="0 0 300 190"><path d="M35 145 H265" stroke="currentColor" opacity=".3" stroke-width="2"/><path d="M150 145 L${150 - 105*Math.cos(angle*Math.PI/180)} ${145 - 105*Math.sin(angle*Math.PI/180)}" stroke="${rev?'#22c55e':'#60a5fa'}" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="145" r="8" fill="#f59e0b"/></svg></div>`;
+  } else if (kind === 'percent') {
+    visual = `<div class="arena-percent"><div class="arena-track"><i style="width:${rev ? target : 50}%"></i><b style="left:${rev ? target : 50}%"></b></div><div class="arena-ends"><span>0%</span><span>100%</span></div></div>`;
+  }
+  if (rev) {
+    const rows = (s.rev && s.rev.rows) || [];
+    return `<div class="card"><div class="arena-stage">${stage+1}/4 · ${['Top Sayısı Tahmini','Top Atış Yörüngesi','Açı Tahmini','Yüzdelik Kesim'][stage]}</div>${visual}<div class="big">Gerçek değer: ${target}${stage===0?' top':stage===2?'°':'%'}</div><p class="mu">${esc((s.rev && s.rev.x)||'')}</p><div class="arena-results">${rows.map(row=>`<div class="pl"><span class="av">${row.av}</span><b>${esc(row.n)}</b><span class="mu">${row.missed?'Cevap vermedi':`Tahmin: ${row.v} · Hata: ${row.diff}${row.unit}`}</span><b>+${row.pts}</b></div>`).join('')}</div></div>`;
+  }
+  let control = '';
+  if (kind === 'balls') control = `<input id="ans" type="number" min="0" max="150" inputmode="numeric" placeholder="Top sayısı tahminin"><button class="o" onclick="sendAns()">TAHMİNİ KİLİTLE</button>`;
+  if (kind === 'trajectory') control = `<div class="arena-control"><input id="arenaVal" type="range" min="0" max="100" value="50" oninput="document.getElementById('arenaMarker').style.left=this.value+'%'"/><div class="arena-track"><i style="width:50%" id="arenaFill"></i><b id="arenaMarker" style="left:50%"></b></div><button class="o" onclick="sendArena()">DÜŞÜŞ NOKTASINI KİLİTLE</button></div>`;
+  if (kind === 'angle') control = `<div class="arena-control"><svg viewBox="0 0 300 190" class="arena-angle"><path d="M35 145 H265" stroke="currentColor" opacity=".3" stroke-width="2"/><path id="arenaRod" d="M150 145 L150 40" stroke="#60a5fa" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="145" r="8" fill="#f59e0b"/></svg><input id="arenaVal" type="range" min="0" max="180" value="90" oninput="document.getElementById('arenaRod').setAttribute('transform','rotate('+(this.value-90)+' 150 145)')"/><button class="o" onclick="sendArena()">AÇIYI KİLİTLE</button></div>`;
+  if (kind === 'percent') control = `<div class="arena-control"><div class="arena-track"><i id="arenaFill" style="width:50%"></i><b id="arenaMarker" style="left:50%"></b></div><input id="arenaVal" type="range" min="0" max="100" value="50" oninput="document.getElementById('arenaMarker').style.left=this.value+'%';document.getElementById('arenaFill').style.width=this.value+'%'"/><button class="o" onclick="sendArena()">KESİM NOKTASINI KİLİTLE</button></div>`;
+  if (s.mine) control = '<div class="card toast">🔒 Tahminin kilitlendi. Diğer oyuncuların cevapları bekleniyor.</div>';
+  return `<div class="card arena-card"><div class="arena-stage">Mini oyun ${stage+1}/4 · Tur ${(a.repeat||0)+1}/${a.roundsPerMini||1}</div><p>${esc(q.arenaPrompt || '')}</p>${visual}<div class="bar" id="bar"></div><p class="mu" id="t"></p>${control}</div>`;
+}
+function sendArena() { const el = $('arenaVal'); if (el && S && !S.mine) sock.emit('answer', Number(el.value)); }
+
+function biggerArt(name, category) {
+  const n = String(name || '').toLocaleLowerCase('tr-TR');
+  const rules = [
+    [/balina|whale/, '🐋'], [/dino|trex|t-rex/, '🦖'], [/fil|elephant/, '🐘'], [/penguen/, '🐧'], [/devekuşu|devekusu/, '🪶'], [/zürafa|zurafa/, '🦒'], [/deve/, '🐪'], [/jüpiter|jupiter/, '🪐'], [/satürn|saturn/, '🪐'], [/güneş|gunes/, '☀️'], [/dünya|dunya/, '🌍'], [/grönland|gronland|madagaskar/, '🏝️'], [/türkiye|almanya|japonya|hindistan|avustralya|birleşik krallık/, '🌐'], [/nil nehri|amazon nehri/, '🏞️'], [/piramit/, '🔺'], [/kolezyum/, '🏛️'], [/eyfel/, '🗼'], [/pisa/, '🏛️'], [/burj khalifa|shanghai tower/, '🏙️'], [/basketbol sahası/, '🏀'], [/futbol sahası/, '⚽'], [/maraton|yarı maraton/, '🏃'], [/avatar|titanic/, '🎬'], [/queen|beatles/, '🎸'], [/ışık|isik/, '💡'], [/ses/, '🔊']
+  ];
+  const hit = rules.find(([re]) => re.test(n));
+  if (hit) return hit[1];
+  return ({'Hayvanlar':'🐾','Coğrafya':'🌍','Bilim':'🔬','Tarih':'🏛️','Spor':'🏅','Film':'🎬','Müzik':'🎵','Genel kültür':'📏'}[category] || '📐');
+}
+function updateScaleGuess(value, max, fixedHeight) {
+  const n = Number(value), min = 0.05, actual = min * Math.pow(Math.max(1, Number(max)/min), n/100);
+  const label = $('heightValue'); if (label) label.textContent = 'Boyut karşılaştırmasını ayarla';
+  const icon = $('scaleTargetIcon');
+  if (icon) { icon.style.fontSize = Math.max(30,Math.min(440,70*Math.sqrt(actual/Math.max(.01,fixedHeight))))+'px'; }
+}
+function biggerVisual(q) {
+  if (!q || !q.scaleGame) return '';
+  const reveal = q.actual != null;
+  const max = Number(q.max)||500;
+  const fixedHeight = Number(q.fixedHeight)||1;
+  const startValue = 50;
+  return `<div class="bigger-stage" aria-label="İki nesnenin yan yana boy karşılaştırması">
+    <div class="bigger-ground"><div class="bigger-side"><div class="bigger-object fixed" style="font-size:70px">${esc(q.fixedIcon)}</div><b>${esc(q.fixed)}</b></div>
+    <div class="bigger-side"><div class="bigger-object target" id="scaleTargetIcon" style="font-size:${reveal ? Math.max(30,Math.min(440,70*Math.sqrt(Number(q.actual)/Math.max(.01,fixedHeight)))) : Math.max(30,Math.min(440,70*Math.sqrt((.05*Math.pow(Math.max(1,max/.05),.5))/Math.max(.01,fixedHeight))))}px">${esc(q.targetIcon)}</div><b>${esc(q.target)}</b></div></div>
+    <div class="bigger-axis"><span>↔ X</span><span>Y ↕</span></div>
+  </div>`;
+}
+
+function play(s) {
+  if (s.game === 'guessarena') return `${mixBanner(s)}${instructionBand(s)}<div class="mu">Mini oyun ${s.q && s.q.arena ? Number(s.q.arena.stage)+1 : 1}/4 · ${s.left ? Math.ceil(s.left/1000)+' sn' : ''}</div>${arenaUI(s,s.q||{},s.phase==='reveal')}${board(s)}`;
+  if (s.game === 'wordle') return instructionBand(s) + playWordle(s);
+  if (s.game === 'kelimelik') return instructionBand(s) + playKelimelik(s);
+  if (s.game === 'bagdastirici') return instructionBand(s) + playBagdastirici(s);
+  if (s.game === 'palavra') return instructionBand(s) + playPalavra(s);
+  if (s.game === 'codenames') return instructionBand(s) + playCodenames(s) + board(s) + (s.host === s.me ? `<button class="x" onclick="sock.emit('stop')">Oyunu bitir</button>` : '');
+  if (s.game === 'werewolf') return instructionBand(s) + playWerewolf(s) + board(s) + (s.host === s.me ? `<button class="x" onclick="sock.emit('stop')">Oyunu bitir</button>` : '');
+  if (s.game === 'imposter') return instructionBand(s) + playImposter(s) + board(s) + (s.host === s.me ? `<button class="x" onclick="sock.emit('stop')">Oyunu bitir</button>` : '');
+
+  const q = s.q || { t: '', o: [] };
+  const rev = s.phase === 'reveal';
+  const mine = s.players.find(p => p.id === s.me) || {};
+  const kind = K[s.game] || 'opt';
+  const tm = s.mode === 'team' && mine.team != null && s.teams[mine.team] ? s.teams[mine.team] : null;
+
+  let h = mixBanner(s) + instructionBand(s);
+  h += `<div class="mu">Tur ${s.round}/${s.cfg.rounds || '∞'} · ${GE[s.game] || ''} ${GN[s.game] || s.game} · ${DIFF_TR[s.cfg.difficulty] || 'Orta'}${q.c ? ' · ' + esc(q.c) : ''}${tm ? ` · <b style="color:${tm.color}">${tm.name} takımı</b>` : ''}</div>`;
+  h += s.game==='different' ? `<div class="card pop"><div class="different-card pop"><div class="different-title">🧩 ${esc(q.t||'Yeni soru')}</div><p>Yaratıcı ama geçerli bir cevap yaz. Aynı cevabı az kişi seçtikçe puanın artar.</p></div>` : `<div class="card pop"><h2 ${kind === 'txt' && s.game === 'emoji' ? 'style="font-size:42px;text-align:center"' : ''}>${esc(q.t)}</h2>`;
+  if (s.game === 'shadetile' && !rev) h += `<div class="shade-grid">${(q.tiles||[]).map((c,i)=>`<button aria-label="Renk ${i+1}" style="background:${c}" onclick="sock.emit('answer',${i})"></button>`).join('')}</div>`;
+  if (s.game === 'locationmemory') h += q.memorize ? `<div class="memory-phase">🧠 EZBERLEME AŞAMASI · Soru gizli</div><div class="memory-board memory-preview">${(q.cells||[]).map((c,i)=>`<div>${c?esc(c):''}</div>`).join('')}</div>` : `<div class="memory-phase">🎯 Ezber bitti · Sembolün konumunu bul</div><div class="memory-board memory-hidden">${(q.cells||[]).map((c,i)=>`<div>${c?esc(c):''}</div>`).join('')}</div>`;
+  if (s.game === 'lasermirrors') { const ports=q.o||[];const cells=[];for(let rr=0;rr<11;rr++)for(let cc=0;cc<11;cc++){let label=null,portIndex=-1;if(rr===0&&cc>=1&&cc<=9){label=`Üst · ${cc}`;portIndex=(cc-1)*4;}else if(rr===10&&cc>=1&&cc<=9){label=`Alt · ${cc}`;portIndex=(cc-1)*4+1;}else if(cc===0&&rr>=1&&rr<=9){label=`Sol · ${rr}`;portIndex=(rr-1)*4+2;}else if(cc===10&&rr>=1&&rr<=9){label=`Sağ · ${rr}`;portIndex=(rr-1)*4+3;}if(label){cells.push(`<button class="laser-cell port" ${s.mine?'disabled':''} style="grid-row:${rr+1};grid-column:${cc+1}" onclick="sock.emit('answer',${portIndex})" aria-label="${esc(label)} çıkışı">${esc(label.split(' · ')[0].slice(0,1))}${label.split(' · ')[1]}</button>`);}else if(rr>=1&&rr<=9&&cc>=1&&cc<=9){const m=(q.board||[])[rr-1]?.[cc-1]||'';cells.push(`<div class="laser-cell ${m?'mirror':'blank'}" style="grid-row:${rr+1};grid-column:${cc+1}">${m==='\\'?'╲':m==='/'?'╱':''}</div>`);}else{cells.push(`<div class="laser-cell empty-port" style="grid-row:${rr+1};grid-column:${cc+1}"></div>`);}}h+=`<div class="mu">Giriş: ${esc(q.entrance||'Sol · 5')} · Çıkış portuna doğrudan dokun. Ayna yönlerini takip et.</div><div class="laser-grid">${cells.join('')}</div>`; }
+  if (s.game === 'lightsout') h += `<div class="lights-grid">${(lightState.length?lightState:(q.lights||[])).map((v,i)=>`<button ${s.mine?'disabled':''} aria-label="${v?'Açık':'Kapalı'} ışık ${i+1}" class="${v?'lit':''}" onclick="toggleLight(${i})"></button>`).join('')}</div><button class="o" ${s.mine?'disabled':''} onclick="submitLights()">KİLİTLE</button>`;
+  if (s.game === 'fillvessel' && s.fillvessel) h += vesselHTML({ ...s.fillvessel, submitted: s.mine || s.fillvessel.submitted }, rev);
+  if (s.game === 'mastermind') h += `<div class="master-colors">${(q.palette||[]).map(c=>`<span style="background:${c}"></span>`).join('')}</div><p class="mu">Kırmızı K · Turuncu T · Yeşil S · Mavi M · Mor Y. 90 saniyen var; her tahminde doğru konum ve doğru renk sayısı gösterilir.</p>${(s.mastermind&&s.mastermind.guesses||[]).map((g,i)=>`<div class="pl"><b>${i+1}. ${esc(g.guess)}</b><span>${g.exact} doğru yerde · ${g.present} doğru renk yanlış yerde</span></div>`).join('')}`;
+  if (s.game === 'memorymatch') h += `<div class="symbol-sequence">${Array.from({length:Number(q.rule||2)+1},(_,r)=>`<div class="symbol-row">${(q.sequence||[]).slice(r*9,r*9+9).map(x=>`<span>${x}</span>`).join('')}</div>`).join('')}</div>`;
+  if (s.game === 'bigger' && q.scaleGame && !rev && !s.mine) {
+    h += `<div class="height-control"><label for="heightGuess">Hedef nesnenin boyutunu referansa göre ayarla</label><input id="heightGuess" type="range" min="0" max="100" step="1" value="50" oninput="updateScaleGuess(this.value,${Number(q.max)||500},${Number(q.fixedHeight)||1})"><div class="mu">Kaydırıcıyı hareket ettir; iki nesneyi yan yana kıyasla. Metre bilgisi tur bitene kadar gizlidir.</div><button class="o" onclick="sendBiggerGuess(${Number(q.max)||500})">TAHMİNİ KİLİTLE</button></div>`;
+  }
+
+  if (s.game === 'tabu' && q.tabu) h += `<div class="card pop tabu-card"><div class="tabu-head">🗣️ TABU KARTI</div><h2 class="tabu-title">${esc(q.t)}</h2><div class="tabu-forbidden-title">🚫 YASAKLI KELİMELER</div><div class="tabu-forbidden-grid">${q.c.replace('Yasaklı kelimeler: ','').split(' · ').map(w=>`<div class="tabu-word">${esc(w)}</div>`).join('')}</div><p class="mu">${tm ? `<b style="color:${tm.color}">${esc(tm.name)} takımı</b> bu tur puan topluyor. ` : ''}Anlatıcı hedef kelimeyi yasaklı kelimeleri kullanmadan anlatır; takım tahminini cevap alanına yazabilir. ${s.cfg.time || 20} saniyede doğru tahmin puan kazandırır.</p></div>`;
+  if (s.game === 'song' || s.game === 'songburst') h += songUI(q);
+  if (s.game === 'film') h += filmUI(q);
+  if (s.game === 'pixel') h += pixelUI(q);
+  if (s.game === 'bigger') h += biggerVisual(q);
+  if (['logo','celebrity','celebritytr','celebrityworld','footballer','clublogo','flag'].includes(s.game) && q.image) h += `<div class="scene-box" style="background:${s.game==='logo'||s.game==='clublogo'?'#f8fafc':'transparent'};border-radius:12px;padding:10px"><img class="frame" src="${esc(q.image)}" alt="Tahmin görseli" referrerpolicy="no-referrer" style="object-fit:contain;max-height:300px" onerror="this.alt='Görsel yüklenemedi'"></div>`;
+  if (s.game === 'celebmerge' && q.images && q.images.length === 2) h += `<div class="merge-face" role="img" aria-label="İki ünlünün yüz hatları tek portrede harmanlandı"><canvas id="mergeCanvas" width=640 height=800></canvas><div class="merge-fallback" hidden><img src="${esc(q.images[0])}" alt=""><img src="${esc(q.images[1])}" alt=""></div></div>`;
+  h += `</div>`;
+
+  if (!rev) {
+    h += `<div class="bar" id="bar"></div><p class="mu" id="t"></p>`;
+    if(s.game==='locationmemory'&&q.memorize){h+=`<div class="card">Tahtayı incele; ezber aşaması bitmeden soru ve cevap seçenekleri gösterilmez.</div>`;} else
+    if (s.game === 'bigger' && q.scaleGame && s.mine) { h += `<div class="card">✅ Tahminin kilitlendi. Diğer oyuncular bekleniyor.</div>`;
+    } else if (s.mine) {
+      h += `<div class="card">${(s.game === 'film' || s.game === 'pixel') ? '🎉 Doğru bildin! Diğerleri bekleniyor.' : '✅ Cevabın alındı. Diğerleri bekleniyor.'}</div>`;
+    } else if (s.game === 'bigger' && q.scaleGame) { /* custom slider already rendered */
+    } else if (s.game === 'lightsout') { /* puzzle board has its own submit control */
+    } else if (s.game === 'fillvessel') {h += `<button class="o hold-fill" id="fillHold" onpointerdown="startFill(event)" onpointerup="stopFill(event)" onpointercancel="stopFill(event)">BASILI TUT · DOLDUR</button>`;
+    } else if (kind === 'opt') {
+      const C = (q.o || []).length === 2 ? ['g', 'o'] : ['', 'b', 'o', 'g'];
+      h += (q.o || []).map((t, i) => `<button class="${C[i % C.length]}" onclick="sock.emit('answer',${i})">${esc(t)}</button>`).join('');
+    } else {
+      if (s.attempt && (s.game === 'film' || s.game === 'pixel')) h += `<div class="card msg" id="wrongNote">❌ “${esc(s.attempt.last)}” değil. ${s.attempt.n}${s.game === 'film' && q.film ? '/' + q.film.maxWrong : ''} yanlış tahmin${s.game === 'film' ? ' · her yanlış −10 puan' : ''} · Yeni kareyi bekleyip tekrar dene!</div>`;
+      h += `<input id="ans" class="${s.game==='different'?'different-answer':''}" ${kind === 'num' ? 'inputmode="decimal"' : 'maxlength="50" autocomplete="off"'} placeholder="${kind === 'num' ? 'Tahminin' + (q.u ? ' (' + esc(q.u) + ')' : '') : 'Cevabın'}">
+      <button class="o" onclick="sendAns()">GÖNDER</button>`;
+    }
+    if(!(s.game==='locationmemory'&&q.memorize))h += `<p class="mu">${s.players.filter(p => p.done).length} cevap geldi</p>`;
+  } else {
+    const r = s.rev || { rows: [] };
+    const fmt = v => kind === 'num' && typeof v === 'number' ? v.toLocaleString('tr-TR') : kind === 'txt' ? String(v) : (q.o && q.o[v] != null ? q.o[v] : String(v));
+    const tot = r.cnt ? r.cnt.reduce((a, b) => a + b, 0) || 1 : 1;
+    const pc = i => Math.round(100 * r.cnt[i] / tot);
+    if (r.v != null) {
+      h += `<div class="card pop"><div class="mu">Doğru cevap</div><div class="big" style="font-size:${kind === 'opt' ? 24 : 30}px">${esc(fmt(r.v))} ${esc(q.u || '')}</div></div>`;
+    }
+    if (r.cnt && q.o) {
+      h += `<div class="card">${q.o.map((t, i) => `<div class="dist ${r.v === i ? 'ok' : ''}"><i style="width:${pc(i)}%"></i><span>${esc(t)}</span><b>${pc(i)}%</b></div>`).join('')}</div>`;
+    }
+    if (r.surveyRanks) h += `<div class="card"><h3>${s.game === 'nadir' ? '🕵️ En nadir cevap sıralaması' : '📊 Popüler cevap sıralaması'}</h3>${r.surveyRanks.map((x,i)=>`<div class="pl"><b>${i+1}. ${esc(x.text)}</b><span>${x.points} kişi</span></div>`).join('')}<div class="survey-note">Bu dağılım oyun için hazırlanmıştır; gerçek anket araştırması değildir.</div></div>`;
+    if (r.x) h += `<div class="card">💡 ${esc(r.x)}</div>`;
+    h += `<div class="card">${(r.rows || []).map(x => `<div class="pl"><span class="av">${x.av}</span><b style="color:${x.c || 'inherit'}">${esc(x.n)}</b>${kind === 'opt' ? '' : `<span class="mu">${s.game === 'guessarena' ? (x.missed ? 'Cevap yok' : `Tahmin ${esc(fmt(x.v))} · Hata ${x.diff}${esc(x.unit||'')}`) : s.game === 'nadir' ? `Seçim sıklığı ${x.frequency}/100`  : s.game === 'bigger' ? `Tahmin ${esc(fmt(x.v))} m · Hata ${x.diff} m` : esc(fmt(x.v))}</span>`}<b style="flex:none">+${x.pts}</b></div>`).join('') || '<p class="mu">Kimse cevaplamadı.</p>'}</div>`;
+  }
+
+  return h + board(s) + (s.host === s.me ? `<button class="x" onclick="sock.emit('stop')">Oyunu bitir</button>` : '');
+}
+
+function end(s) {
+  const rows = (s.mode === 'team' && s.teams && s.teams.length
+    ? s.teams.map(t => ({ n: t.name, sc: t.score }))
+    : s.players.map(p => ({ n: p.name, sc: p.score }))).sort((a, b) => b.sc - a.sc);
+  const w = rows.length ? rows.filter(x => x.sc === rows[0].sc) : [];
+  const night = [...s.players].sort((a, b) => b.night - a.night);
+  return `<div class="card pop">
+    <div class="big">🏆</div>
+    <h1 style="text-align:center">${w.length > 1 ? 'Beraberlik!' : (w[0] ? esc(w[0].n) + ' kazandı!' + ((s.awards && s.awards[w[0].n]) ? ' · ' + s.awards[w[0].n].map(esc).join(' · ') : '') : 'Oyun Bitti!')}</h1>
+  </div>
+  ${board(s)}
+  ${s.awards && Object.keys(s.awards).length ? `<div class="card"><h2>🏅 Özel unvanlar</h2>${Object.entries(s.awards).map(([name,titles])=>`<div class="pl"><b>${esc(name)}</b><span>${titles.map(t=>`🏅 ${esc(t)}`).join(' · ')}</span></div>`).join('')}</div>` : ''}
+  <div class="card">
+    <h2>🌙 Gecenin genel puan tablosu</h2>
+    ${night.map((p, i) => `<div class="pl"><span>${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><span class="av">${p.av}</span><b>${esc(p.name)}</b><b style="flex:none">${p.night}</b></div>`).join('')}
+  </div>
+  ${s.host === s.me ? `<button class="o" onclick="sock.emit('stop')">Yeni oyun seç</button><button class="x" onclick="sock.emit('reset')">Gece puanlarını sıfırla</button>` : '<p class="mu">Oda sahibi yeni oyunu seçecek.</p>'}`;
+}
+
+let lastHtml = '', lastKey = '';
+
+function tick() {
+  songSync();
+  if (!S || S.phase !== 'question' || document.hidden) return;
+  if ($('nf')) { const na = S.q && (S.q.film ? S.q.film.nextAt : S.q.nextAt); const nx = na ? Math.ceil((na - (Date.now() + skew)) / 1000) : 0; const np = $('nf').dataset.np; $('nf').textContent = nx > 0 ? 'Sıradaki kare: ' + nx + ' sn' + (np ? ' · ' + np + ' puan' : '') : 'Son kare'; }
+  const l = Math.max(0, S.left - (Date.now() - at));
+  if ($('t')) { const seconds=Math.ceil(l/1000); $('t').textContent = seconds + ' sn'; $('t').classList.toggle('timer-urgent',seconds<=3); }
+  if ($('bar')) $('bar').classList.toggle('urgent',Math.ceil(l/1000)<=3);
+  if (l>0 && Math.ceil(l/1000)<=5 && Math.ceil(l/1000)>0 && Math.ceil(l/1000)!==lastTimerCue) { lastTimerCue=Math.ceil(l/1000); playGameSound('tick'); } else if (Math.ceil(l/1000)>5) lastTimerCue=0;
+  if ($('bar') && S.cfg && S.cfg.time) {
+    const total = S.game === 'mastermind' ? 90000 : S.game === 'songburst' && S.q && S.q.stageDurations ? 3000 + (S.q.stageDurations.reduce((a,b)=>a+b,0) + 8*0.8)*1000 + 500 : (S.game === 'guessarena' && S.q && S.q.arena && S.q.arena.stage === 0 ? 7000 : S.cfg.time * 1000);
+    $('bar').style.width = Math.min(100, (100 * l / total)) + '%';
+  }
+}
+
+
+function renderMergedFace(urls) {
+  const canvas = $('mergeCanvas'); if (!canvas || !urls || urls.length !== 2) return;
+  const ctx = canvas.getContext('2d'); if (!ctx) return;
+  const imgs = urls.map(url => { const im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = url; return im; });
+  Promise.all(imgs.map(im => new Promise(resolve => { if (im.complete && im.naturalWidth) resolve(true); else { im.onload=()=>resolve(true); im.onerror=()=>resolve(false); } }))).then(ok => {
+    if (!ok.every(Boolean) || !$('mergeCanvas')) return;
+    ctx.clearRect(0,0,640,800);
+    // İki portre aynı yüz alanına ölçeklenir; tam yüzler yüzde 50 opaklıkla tek portrede karışır.
+    imgs.forEach((im,i) => {
+      const sw=im.naturalWidth, sh=im.naturalHeight;
+      const cropW=Math.min(sw,sh*0.78), cropH=Math.min(sh,sw/0.78);
+      const sx=(sw-cropW)/2, sy=Math.max(0,(sh-cropH)*0.22);
+      ctx.globalAlpha=0.5;
+      ctx.drawImage(im,sx,sy,cropW,cropH,0,0,640,800);
+    });
+    ctx.globalAlpha=1;
+    const g=ctx.createLinearGradient(0,0,0,800); g.addColorStop(0,'rgba(12,10,25,.03)');g.addColorStop(1,'rgba(12,10,25,.18)');ctx.fillStyle=g;ctx.fillRect(0,0,640,800);
+  });
+}
+
+function draw() {
+  if (S && S.game === 'celebmerge' && S.q && S.q.images) setTimeout(() => renderMergedFace(S.q.images), 0);
+  const app = $('app');
+  const keep = {};
+  app.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => { keep[el.id] = el.value; });
+  const ae = document.activeElement;
+  const f = ae && ae.id && app.contains(ae) ? ae.id : '';
+  const sel = f && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+  const y = window.scrollY;
+
+  let html;
+  try {
+    html =
+      (msg ? `<div class="card msg">${esc(msg)}</div>` : '') +
+      (toast ? `<div class="card toast">${esc(toast)}</div>` : '') +
+      (!S ? home() : S.phase === 'lobby' ? lobby(S) : S.phase === 'end' ? end(S) : play(S));
+  } catch (e) {
+    console.error(e);
+    html = '<div class="card msg">Ekran çizilirken bir hata oluştu. Sayfayı yenilemeyi dene.</div>';
+  }
+
+  const key = S ? [S.phase, S.round, S.game].join('|') : 'home';
+  const same = key === lastKey;
+  lastKey = key;
+  if (html === lastHtml) { tick(); return; }
+  lastHtml = html;
+
+  app.innerHTML = html;
+  app.classList.toggle('nopop', same);
+  if (!same) for (const id of ['ans', 'cnWord', 'impClueInp', 'impGuessInp']) delete keep[id];
+  for (const id in keep) {
+    const el = $(id);
+    if (el && document.activeElement !== el) el.value = keep[id];
+  }
+  if (f && $(f)) {
+    $(f).focus({ preventScroll: true });
+    if (sel) { try { $(f).setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  }
+  if (same) window.scrollTo(0, y);
+  tick();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'ans') { e.preventDefault(); sendAns(); } });
+setInterval(tick, 250);
+
+draw();
+{ const _d = draw; draw = function () { _d(); pxDraw(); }; }
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "parti-odasi",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Çok oyunculu parti oyunu; v25 oyun düzeltmeleri ve YKS içerik genişletmesi",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/film-test.js && node test/fill-vessel-test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}
